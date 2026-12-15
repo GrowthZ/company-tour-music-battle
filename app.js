@@ -39,7 +39,15 @@ const RAW=[
 ["Việt Nam ơi","Minh Beta","oguFVggd8i4","live"],
 ["Đường đến ngày vinh quang","Bức Tường","IMWGj1wr8_A","audio"],
 ["Nối vòng tay lớn","Trịnh Công Sơn","D_d55NpYpIs","live"],
-["Ngày ấy bạn và tôi","Lynk Lee","O1VMRDx3BCs","mv"]
+["Ngày ấy bạn và tôi","Lynk Lee","O1VMRDx3BCs","mv"],
+["Như Một Người Dưng","Nguyễn Thạc Bảo Ngọc","GygAdmSWSwU","mv"],
+["Như Một Người Rưng","OSAD × Hà An Huy","hGu7BVQy5G0","mv"],
+["Như Một Người Rưng (Orinn Remix)","OSAD × Hà An Huy","YMmsw-Rkhto","remix"],
+["LAVIEM (Là Vì Em)","Quang Hùng MasterD, Pháp Kiều, CoolKid, CAPTAIN BOY, DANNY CHUNG","XqLsUne19Gs","live"],
+["Lưu Niên","Jack – J97","boKJ5XDs_mY","audio"],
+["Lưu Niên (HaiYang Remix)","Jack – J97 × HaiYang","PpLthRkljos","remix"],
+["Người Dưng","Jack – J97","vLa5jvCJMGk","audio"],
+["Hoa Trong Đá","Jack – J97","FNbT75NoaAI","mv"]
 ];
 const QUESTIONS=[["Một năm có bao nhiêu tháng có 28 ngày?","12 tháng"],["Vượt người đứng thứ hai, bạn đứng thứ mấy?","Thứ hai"],["Một cân sắt và một cân bông, cái nào nặng hơn?","Bằng nhau"],["Cái gì càng lấy đi càng lớn?","Cái hố"],["Có 3 quả táo, bạn lấy 2 quả. Bạn có bao nhiêu?","2 quả"],["Cái gì của bạn nhưng người khác dùng nhiều hơn?","Tên của bạn"],["Sáu anh em trai có chung một em gái. Có bao nhiêu người con?","7 người"],["Cái gì nhiều răng nhưng không cắn?","Cái lược"],["Hành tinh đỏ là hành tinh nào?","Sao Hỏa"],["Nếu hôm kia là thứ Hai thì ngày mai là thứ mấy?","Thứ Năm"],["Git dùng để làm gì?","Quản lý phiên bản mã nguồn"],["HTML viết tắt của gì?","HyperText Markup Language"],["Một byte có bao nhiêu bit?","8 bit"],["Cái gì có mặt và kim nhưng không khâu vá?","Đồng hồ"],["Quốc gia nào có hình dáng giống chiếc ủng?","Ý"]];
 const $=id=>document.getElementById(id);
@@ -62,7 +70,7 @@ function musicUrl(s){return s.id?"https://music.youtube.com/watch?v="+encodeURIC
 function activeTab(name){["music","quiz","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
 function drawScores(){[0,1].forEach(i=>{$("score"+i).textContent=state.score[i]});let a=state.score[0],b=state.score[1];$("leader").textContent=a===b?"Hai đội đang hòa":a>b?"Đội trái hơn "+(a-b)+" điểm":"Đội phải hơn "+(b-a)+" điểm"}
 function updateDuration(){let root=$("durationButtons");root.replaceChildren();[3,5,10,15,30,60,0].forEach(n=>{let b=document.createElement("button");b.textContent=n?n+"s":"Full";b.className=n===state.duration?"active":"";b.onclick=()=>{state.duration=n;updateDuration()};root.appendChild(b)})}
-function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
+function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":s.type==="remix"?"Đã gắn Remix":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
 function redrawCurrent(){let s=song(state.current);$("trackNo").textContent="BÀI "+String(state.current+1).padStart(2,"0")+" / "+RAW.length;$("trackName").textContent=state.answerVisible?s.title:"ĐOÁN TÊN BÀI HÁT";$("trackSinger").textContent=state.answerVisible?s.artist:"Đáp án đang ẩn";$("hideAnswer").textContent=state.answerVisible?"Ẩn đáp án":"Hiện đáp án";setStatus(s);$("musicLink").href=musicUrl(s);$("videoUrl").value=s.id?"https://www.youtube.com/watch?v="+s.id:"";$("introAt").value=s.intro;$("chorusAt").value=s.chorus;redrawList()}
 function redrawList(){let list=$("songList"),term=$("search").value.trim().toLocaleLowerCase("vi"),filter=$("filter").value;list.replaceChildren();RAW.forEach((_,i)=>{let s=song(i),played=state.used.includes(i);if(term&&!(s.title+" "+s.artist).toLocaleLowerCase("vi").includes(term))return;if(filter==="linked"&&!s.id)return;if(filter==="unplayed"&&played)return;let b=document.createElement("button");b.className="songitem"+(i===state.current?" active":"")+(played?" used":"");let n=document.createElement("span");n.className="number";n.textContent=String(i+1).padStart(2,"0");let content=document.createElement("span");content.className="songtext";let title=document.createElement("strong");title.textContent=s.title+(played?" ✓":"");let artist=document.createElement("small");artist.textContent=s.artist;content.append(title,artist);let tag=document.createElement("span");tag.className="tag"+(s.id?"":" unlinked");tag.textContent=s.id?"Nguồn ✓":"Tìm bài";b.append(n,content,tag);b.onclick=()=>selectSong(i);list.appendChild(b)});$("countSummary").textContent=RAW.length+" bài • "+RAW.filter((_,i)=>song(i).id).length+" đã có nguồn • "+state.used.length+" đã chơi"}
 function stop(){state.session++;clearTimeout(state.timer);state.timer=null;state.pending=null;state.playing=false;if(state.ready)try{state.player.pauseVideo()}catch{}}
