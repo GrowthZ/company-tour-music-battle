@@ -95,7 +95,7 @@ $("stopBtn").onclick=()=>{stop();message("Đã dừng.")};
 $("replayBtn").onclick=()=>handlePlay(state.part);
 $("nextBtn").onclick=()=>selectSong((state.current+1)%RAW.length);
 $("markBtn").onclick=markSong;
-$("randomBtn").onclick=()=>{let choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i)&&song(i).id);if(!choices.length)choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i));if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);else message("Đã chơi hết 40 bài.")};
+$("randomBtn").onclick=()=>{let choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i)&&song(i).id);if(!choices.length)choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i));if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);else message("Đã chơi hết "+RAW.length+" bài.")};
 $("search").oninput=redrawList;$("filter").onchange=redrawList;
 $("saveSong").onclick=saveEditor;
 $("captureIntro").onclick=()=>capture("intro");$("captureChorus").onclick=()=>capture("chorus");
