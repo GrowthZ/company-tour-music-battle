@@ -592,3 +592,87 @@ function offNetwork(){
 }
 window.addEventListener("online",offNetwork);window.addEventListener("offline",offNetwork);
 offNetwork();offDrawPlayback();offRefresh();
+
+
+/* Pull down from the very top to refresh the installed PWA and its application shell.
+   Local settings and offline audio use localStorage/IndexedDB and are not cleared. */
+(function initPullToRefresh(){
+ const panel=document.getElementById("pullRefresh");
+ const icon=document.getElementById("pullRefreshIcon");
+ const label=document.getElementById("pullRefreshText");
+ if(!panel||!icon||!label)return;
+ const LIMIT=76,MAX=116;
+ let origin=0,tracking=false,distance=0,updating=false,hideHandle=null;
+ function show(px,text,ready=false){
+  panel.classList.add("visible");
+  panel.classList.toggle("ready",ready);
+  panel.style.setProperty("--pull",Math.max(0,Math.min(MAX,px))+"px");
+  icon.textContent=ready?"↻":"↓";
+  label.textContent=text;
+ }
+ function dismiss(delay=0){
+  if(hideHandle!==null)clearTimeout(hideHandle);
+  hideHandle=setTimeout(()=>{if(!updating){panel.classList.remove("visible","ready");panel.style.setProperty("--pull","0px")}},delay);
+ }
+ async function refresh(){
+  if(updating)return;
+  updating=true;panel.classList.add("busy");
+  show(64,"Đang kiểm tra phiên bản mới…",true);icon.textContent="↻";
+  if(!navigator.onLine){label.textContent="Đang offline. Chưa thể kiểm tra cập nhật.";updating=false;panel.classList.remove("busy");dismiss(2100);return}
+  try{
+   // Verify that the app origin is reachable before reloading; a forced
+   // offline reload would not retrieve a new build.
+   const check=await fetch("./index.html?update="+Date.now(),{cache:"no-store"});
+   if(!check.ok)throw new Error("network unavailable");
+   if("serviceWorker" in navigator){
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg){
+     let changed=false;
+     const change=()=>{changed=true};
+     navigator.serviceWorker.addEventListener("controllerchange",change,{once:true});
+     await reg.update();
+     const pending=reg.waiting;
+     if(pending)pending.postMessage({type:"SKIP_WAITING"});
+     if(reg.installing||reg.waiting){
+      await new Promise(resolve=>{
+       let done=false;
+       const finish=()=>{if(done)return;done=true;resolve()};
+       const current=reg.installing||reg.waiting;
+       current?.addEventListener("statechange",()=>{if(current.state==="activated"||current.state==="redundant")finish()});
+       navigator.serviceWorker.addEventListener("controllerchange",finish,{once:true});
+       setTimeout(finish,4000);
+      });
+     }
+     navigator.serviceWorker.removeEventListener("controllerchange",change);
+    }
+   }
+   label.textContent="Đã kiểm tra. Đang tải lại ứng dụng…";
+   // Cache version is upgraded on each release; SW claims clients on activation.
+   window.location.reload();
+  }catch(error){
+   label.textContent="Không kiểm tra được cập nhật. Kiểm tra kết nối mạng.";
+   updating=false;panel.classList.remove("busy");dismiss(2500);
+  }
+ }
+ document.addEventListener("touchstart",event=>{
+  if(updating||event.touches.length!==1||window.scrollY>2)return;
+  if(event.target.closest("input, textarea, select, audio, video, iframe, dialog, .songlist"))return;
+  origin=event.touches[0].clientY;tracking=true;distance=0;
+ },{passive:true});
+ document.addEventListener("touchmove",event=>{
+  if(!tracking||event.touches.length!==1)return;
+  const dy=event.touches[0].clientY-origin;
+  if(dy<0){tracking=false;dismiss();return}
+  if(window.scrollY>2){tracking=false;dismiss();return}
+  distance=Math.min(MAX,dy*.58);
+  if(dy>8){if(event.cancelable)event.preventDefault();show(distance,distance>=LIMIT?"Thả tay để cập nhật":"Kéo thêm để cập nhật",distance>=LIMIT)}
+ },{passive:false});
+ document.addEventListener("touchend",()=>{
+  if(!tracking)return;
+  tracking=false;
+  if(distance>=LIMIT)refresh();
+  else dismiss();
+  distance=0;
+ },{passive:true});
+ document.addEventListener("touchcancel",()=>{tracking=false;distance=0;dismiss()},{passive:true});
+})();
