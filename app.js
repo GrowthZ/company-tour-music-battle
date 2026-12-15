@@ -74,7 +74,7 @@ function song(i){let base=RAW[i],override=state.custom[i]||{};return {title:base
 function message(t){$("message").textContent=t}
 function videoId(raw){let x=String(raw||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(x))return x;try{let u=new URL(x);let host=u.hostname.toLowerCase();if(!(host==="youtu.be"||host==="youtube.com"||host==="www.youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"||host==="youtube-nocookie.com"||host==="www.youtube-nocookie.com"))return "";let id=host==="youtu.be"?u.pathname.split("/")[1]:(u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop());return /^[A-Za-z0-9_-]{11}$/.test(id)?id:""}catch{return ""}}
 function musicUrl(s){return s.id?"https://music.youtube.com/watch?v="+encodeURIComponent(s.id):"https://music.youtube.com/search?q="+encodeURIComponent(s.title+" "+s.artist)}
-function activeTab(name){["music","agenda","quiz","script","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
+function activeTab(name){["music","offline","agenda","quiz","script","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
 function drawScores(){[0,1].forEach(i=>{$("score"+i).textContent=state.score[i]});let a=state.score[0],b=state.score[1];$("leader").textContent=a===b?"Hai đội đang hòa":a>b?"Đội trái hơn "+(a-b)+" điểm":"Đội phải hơn "+(b-a)+" điểm"}
 function updateDuration(){let root=$("durationButtons");root.replaceChildren();[3,5,10,15,30,60,0].forEach(n=>{let b=document.createElement("button");b.textContent=n?n+"s":"Full";b.className=n===state.duration?"active":"";b.onclick=()=>{state.duration=n;updateDuration()};root.appendChild(b)})}
 function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":s.type==="remix"?"Đã gắn Remix":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
@@ -85,7 +85,7 @@ let line=document.createElement("div");line.className="songline";line.append(b,d
 function stop(){state.session++;clearTimeout(state.timer);state.timer=null;state.pending=null;state.playing=false;if(state.ready)try{state.player.pauseVideo()}catch{}}
 function selectSong(i){if(!available().includes(i))return;ambientMode=null;drawAmbient();stop();state.current=i;state.answerVisible=true;persist();redrawCurrent();message("Đã chọn bài "+String(i+1).padStart(2,"0")+". Chọn đoạn phát.");let s=song(i);if(state.ready&&s.id)try{state.player.cueVideoById({videoId:s.id,startSeconds:s.intro})}catch{}}
 function markSong(){if(!state.used.includes(state.current))state.used.push(state.current);else state.used=state.used.filter(x=>x!==state.current);persist();redrawCurrent()}
-function handlePlay(part){ambientMode=null;drawAmbient();if(!available().length){message("Danh sách trống. Hãy thêm bài trước.");return}state.part=part;let s=song(state.current);if(!s.id){message("Bài chưa có nguồn. Bấm Mở YouTube Music hoặc dán link vào phần tùy chỉnh.");return}stop();const start=part==="chorus"?s.chorus:s.intro;let token=state.session;state.pending={token:token,id:s.id,start:start};if(part==="chorus"&&start===0)message("Mốc điệp khúc chưa thiết lập, đang phát từ 0 giây. Có thể sửa tại Tùy chỉnh.");else message("Đang tải "+(part==="chorus"?"điệp khúc":"nhạc dạo")+" từ giây "+start+"…");if(state.ready)loadPending();else message("Đang tải trình phát YouTube. Chờ xuất hiện video rồi nhấn lại nút phát.")}
+function handlePlay(part){stopOffline();ambientMode=null;drawAmbient();if(!available().length){message("Danh sách trống. Hãy thêm bài trước.");return}state.part=part;let s=song(state.current);if(!s.id){message("Bài chưa có nguồn. Bấm Mở YouTube Music hoặc dán link vào phần tùy chỉnh.");return}stop();const start=part==="chorus"?s.chorus:s.intro;let token=state.session;state.pending={token:token,id:s.id,start:start};if(part==="chorus"&&start===0)message("Mốc điệp khúc chưa thiết lập, đang phát từ 0 giây. Có thể sửa tại Tùy chỉnh.");else message("Đang tải "+(part==="chorus"?"điệp khúc":"nhạc dạo")+" từ giây "+start+"…");if(state.ready)loadPending();else message("Đang tải trình phát YouTube. Chờ xuất hiện video rồi nhấn lại nút phát.")}
 function loadPending(){let p=state.pending;if(!p||!state.ready)return;try{state.player.loadVideoById({videoId:p.id,startSeconds:p.start});}catch{message("Không thể tải video. Hãy mở trong YouTube Music.")}}
 function playingStarted(){let p=state.pending;if(!p||p.token!==state.session)return;state.playing=true;clearTimeout(state.timer);if(ambientMode){message("Đang phát nhạc "+(ambientMode==="calm"?"dạo":"warm-up")+" (cả bài).");drawAmbient();return}message("Đang phát "+(state.duration?state.duration+" giây":"toàn bài")+".");if(state.duration){let token=state.session;state.timer=setTimeout(()=>{if(token===state.session){state.player.pauseVideo();state.playing=false;message("Đã hết đoạn "+state.duration+" giây.")}},state.duration*1000)}}
 function saveEditor(){let id=videoId($("videoUrl").value);let raw=$("videoUrl").value.trim();if(raw&&!id){message("URL YouTube không hợp lệ. Hãy dán URL của một video, không phải URL playlist.");return}state.custom[state.current]={videoId:id,intro:Math.max(0,Math.floor(Number($("introAt").value)||0)),chorus:Math.max(0,Math.floor(Number($("chorusAt").value)||0))};persist();selectSong(state.current);message("Đã lưu nguồn và thời điểm phát trên thiết bị này.")}
@@ -364,7 +364,7 @@ function drawAmbient(){
   });root.append(list)
  }
 }
-function playAmbient(mode,next=false,selectedSongIndex=null){
+function playAmbient(mode,next=false,selectedSongIndex=null){stopOffline();
  const candidates=ambientIndexes(mode);
  if(!candidates.length){ambientMode=null;drawAmbient();message("Không có nguồn bài phù hợp trong playlist. Hãy khôi phục bài mặc định hoặc chọn bài khác.");return}
  if(selectedSongIndex!==null&&candidates.includes(selectedSongIndex)){ambientIndex=candidates.indexOf(selectedSongIndex)}
@@ -385,3 +385,130 @@ $("ambientHype").onclick=()=>playAmbient("hype");
 $("ambientNext").onclick=()=>{if(ambientMode)playAmbient(ambientMode,true)};
 $("ambientStop").onclick=stopAmbient;
 drawAmbient();
+
+
+// On-device offline library. Audio is imported by the user; YouTube streams are never downloaded.
+const OFF_DB="ictu-music-battle-offline-v1",OFF_STORE="audio";
+let offDbPromise=null,offRows=[],offCurrent=null,offObjectUrl=null,offTimer=null,offEndAt=null;
+const offlineAudio=$("offlineAudio");
+function offDb(){
+ if(!("indexedDB" in window))return Promise.reject(new Error("Trình duyệt không hỗ trợ IndexedDB."));
+ if(!offDbPromise)offDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(OFF_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(OFF_STORE))req.result.createObjectStore(OFF_STORE,{keyPath:"id",autoIncrement:true})};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error("Không mở được thư viện offline."));
+ });
+ return offDbPromise;
+}
+async function offAll(){
+ const db=await offDb();
+ return new Promise((resolve,reject)=>{const req=db.transaction(OFF_STORE,"readonly").objectStore(OFF_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})
+}
+async function offGet(id){
+ const db=await offDb();
+ return new Promise((resolve,reject)=>{const req=db.transaction(OFF_STORE,"readonly").objectStore(OFF_STORE).get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+}
+async function offPut(entry){
+ const db=await offDb();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(OFF_STORE,"readwrite");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.objectStore(OFF_STORE).put(entry)})
+}
+async function offDelete(id){
+ const db=await offDb();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(OFF_STORE,"readwrite");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.objectStore(OFF_STORE).delete(id)})
+}
+function offStatus(str){$("offlineImportStatus").textContent=str}
+function offClock(sec){sec=Math.max(0,Math.floor(Number(sec)||0));return (sec>=3600?String(Math.floor(sec/3600)).padStart(2,"0")+":":"")+String(Math.floor(sec%3600/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function offParseChapters(raw){
+ const rows=[];for(const line of raw.split(/\r?\n/)){
+  const match=line.trim().match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+(.+)$/);
+  if(!match)continue;
+  const sec=(Number(match[1]||0)*3600)+(Number(match[2])*60)+Number(match[3]);
+  if(Number.isFinite(sec)&&match[4].trim())rows.push({at:sec,label:match[4].trim().slice(0,110)});
+ }
+ return rows.sort((a,b)=>a.at-b.at).filter((e,i,arr)=>i===0||e.at!==arr[i-1].at);
+}
+function offStopTimer(){if(offTimer!==null){clearTimeout(offTimer);offTimer=null}offEndAt=null}
+function stopOffline(){offStopTimer();offlineAudio.pause()}
+function offRelease(){stopOffline();offlineAudio.removeAttribute("src");offlineAudio.load();if(offObjectUrl){URL.revokeObjectURL(offObjectUrl);offObjectUrl=null}}
+async function offRefresh(){
+ try{offRows=await offAll()}catch(e){offStatus(e.message);return}
+ const list=$("offlineList");list.replaceChildren();
+ const bytes=offRows.reduce((s,e)=>s+(e.size||0),0);
+ $("offlineTotal").textContent=offRows.length+" tệp · "+(bytes/1048576).toFixed(1)+" MB";
+ if(!offRows.length){let p=document.createElement("p");p.className="hint";p.textContent="Chưa có tệp nào. Nhập nhạc trước khi khởi hành, sau đó thử bật chế độ máy bay.";list.append(p)}
+ for(const e of offRows){
+  const row=document.createElement("div");row.className="offline-song"+(e.id===offCurrent?" selected":"");
+  const label=document.createElement("div");label.className="offline-song-title";label.textContent=e.name;
+  const meta=document.createElement("div");meta.className="hint";meta.textContent=(e.size/1048576).toFixed(1)+" MB"+(e.chapters?.length?" · "+e.chapters.length+" mốc":"");
+  const buttons=document.createElement("div");buttons.className="offline-song-actions";
+  const play=document.createElement("button");play.textContent="▶ Chọn";play.onclick=()=>offChoose(e.id);
+  const del=document.createElement("button");del.textContent="Xóa";del.onclick=async()=>{if(!confirm('Xóa tệp "'+e.name+'" khỏi thư viện trên thiết bị?'))return;try{if(offCurrent===e.id){offCurrent=null;offRelease();$("offlineNow").textContent="Chưa chọn bài"}await offDelete(e.id);offStatus("Đã xóa tệp khỏi thư viện.");await offRefresh();offDrawChapters()}catch(error){offStatus("Không xóa được: "+error.message)}};
+  buttons.append(play,del);row.append(label,meta,buttons);list.append(row)
+ }
+}
+async function offChoose(id){
+ try{
+  const entry=await offGet(id);if(!entry?.blob){offStatus("Không tìm thấy tệp.");return}
+  offRelease();offCurrent=id;offObjectUrl=URL.createObjectURL(entry.blob);offlineAudio.src=offObjectUrl;offlineAudio.load();
+  $("offlineNow").textContent=entry.name;
+  $("offlineStart").value=Number(entry.start)||0;
+  $("offlineChapterInput").value=entry.chaptersText||"";
+  offDrawChapters();await offRefresh();offStatus("Đã chọn: "+entry.name+". Nhấn Phát 10s hoặc Phát cả bài.")
+ }catch(e){offStatus("Không mở được nhạc: "+e.message)}
+}
+function offDrawChapters(){
+ const wrap=$("offlineChapterButtons");wrap.replaceChildren();
+ const entry=offRows.find(e=>e.id===offCurrent);
+ for(const c of entry?.chapters||[]){const b=document.createElement("button");b.type="button";b.textContent=offClock(c.at)+" "+c.label;b.onclick=()=>{$("offlineStart").value=c.at;offPlay(false)};wrap.append(b)}
+}
+async function offPlay(clip){
+ if(offCurrent===null){offStatus("Hãy chọn bài offline trước.");return}
+ if(!offlineAudio.src){await offChoose(offCurrent);if(!offlineAudio.src)return}
+ // Stop YouTube to avoid simultaneous audio streams.
+ ambientMode=null;stop();drawAmbient();
+ offStopTimer();
+ const sec=Math.max(0,Math.floor(Number($("offlineStart").value)||0));
+ if(Number.isFinite(offlineAudio.duration)&&sec>=offlineAudio.duration){offStatus("Mốc bắt đầu nằm ngoài thời lượng tệp.");return}
+ try{
+  offlineAudio.currentTime=sec;await offlineAudio.play();
+  if(clip){
+   const end=sec+10;
+   offEndAt=end;
+   const schedule=()=>{if(offlineAudio.paused||offEndAt===null)return;if(offlineAudio.currentTime>=end){stopOffline();offStatus("Đã phát đủ 10 giây.");return}offTimer=setTimeout(schedule,140)};
+   schedule();
+  }
+  offStatus(clip?"Đang phát đoạn 10 giây.":"Đang phát cả bài offline.");
+ }catch(e){offStatus("Không phát được tệp: "+e.message)}
+}
+$("offlineFiles").onchange=async event=>{
+ const files=[...event.target.files];if(!files.length)return;
+ let count=0;const problems=[];
+ offStatus("Đang lưu "+files.length+" tệp vào thiết bị…");
+ for(const f of files){
+  if(!(f.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name))){problems.push(f.name+": không phải âm thanh");continue}
+  try{await offPut({name:f.name,size:f.size,blob:f,createdAt:Date.now(),start:0,chapters:[],chaptersText:""});count++}
+  catch(e){problems.push(f.name+": "+e.message)}
+ }
+ event.target.value="";await offRefresh();offStatus("Đã lưu "+count+"/"+files.length+" tệp."+(problems.length?" Lỗi: "+problems.join("; ").slice(0,300):"")+" Nên thử chế độ máy bay trước giờ lên xe.")
+};
+$("offlineClip").onclick=()=>offPlay(true);
+$("offlineFull").onclick=()=>offPlay(false);
+$("offlinePause").onclick=()=>{stopOffline();offStatus("Đã dừng nhạc.")};
+$("offlineSeekStart").onclick=()=>{if(offCurrent!==null){const sec=Math.max(0,Math.floor(Number($("offlineStart").value)||0));offlineAudio.currentTime=sec}};
+$("offlineSaveChapters").onclick=async()=>{
+ if(offCurrent===null){offStatus("Hãy chọn tệp mix trước.");return}
+ const text=$("offlineChapterInput").value,chapters=offParseChapters(text);
+ if(text.trim()&&!chapters.length){offStatus("Chưa tìm thấy mốc hợp lệ. Ví dụ: 04:09 Tên bài");return}
+ try{const entry=await offGet(offCurrent);if(!entry)return;entry.chaptersText=text;entry.chapters=chapters;await offPut(entry);await offRefresh();offDrawChapters();offStatus("Đã lưu "+chapters.length+" mốc trong tệp mix.")}catch(e){offStatus("Không lưu được các mốc: "+e.message)}
+};
+offlineAudio.ontimeupdate=()=>{
+ $("offlineClock").textContent=offClock(offlineAudio.currentTime)+" / "+offClock(offlineAudio.duration);
+ if(offEndAt!==null&&offlineAudio.currentTime>=offEndAt){stopOffline();offStatus("Đã phát đủ 10 giây.")}
+};
+offlineAudio.onended=()=>{offStopTimer();offStatus("Đã phát hết tệp.")};
+function offNetwork(){
+ const online=navigator.onLine;$("offlineNetwork").textContent=online?"Đang có mạng":"Thiết bị đang offline";
+}
+window.addEventListener("online",offNetwork);window.addEventListener("offline",offNetwork);
+offNetwork();offRefresh();
