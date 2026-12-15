@@ -94,3 +94,5 @@ button,input,select,textarea{max-width:100%}
 #agendaDialog textarea{width:100%;resize:vertical;min-height:88px;font-size:16px;line-height:1.5;background:#0f1a2e;color:#fff;border:1px solid #435876;border-radius:11px;padding:12px}
 .agenda-item button:disabled{opacity:.45}
 @media(max-width:400px){.agenda-item{grid-template-columns:48px minmax(0,1fr);gap:7px;padding:9px}.agenda-controls button{font-size:11px;padding:6px 8px}}
+
+.quiz-type{display:inline-block;margin:8px 0 2px;padding:5px 10px;border:1px solid #4b6b90;border-radius:99px;color:#bad4f2;font-size:12px;font-weight:700}#quizMode{margin-bottom:12px}
