@@ -63,7 +63,7 @@ const state={
   removedDefault:Array.isArray(saved.removedDefault)?saved.removedDefault:[],
   addedSongs:savedAdds,
   custom:saved.custom&&typeof saved.custom==="object"?saved.custom:{},
-  duration:5,
+  duration:10,
   part:"intro",answerVisible:true,quiz:0,player:null,ready:false,
   timer:null,session:0,pending:null,playing:false
 };
