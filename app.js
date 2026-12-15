@@ -152,3 +152,34 @@ $("exportBtn").onclick=exportData;
 $("resetPlayed").onclick=()=>{if(confirm("Xóa toàn bộ dấu đã chơi?")){state.used=[];persist();redrawCurrent()}};
 updateDuration();drawScores();redrawCurrent();redrawQuiz();
 if(window.YT&&YT.Player)initYouTube();
+
+// Progressive Web App install support. Keeps input zoom accessible without viewport lock.
+let installPromptEvent=null;
+function setupPwaInstall(){
+ if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("PWA service worker registration failed",e)));
+ }
+ const button=document.getElementById("installPwa");
+ const help=document.getElementById("pwaInstallHelp");
+ const area=document.getElementById("pwaInstallArea");
+ if(!button||!help||!area)return;
+ if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches){area.hidden=true;return}
+ const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent);
+ if(ios){
+  button.textContent="Cách cài";
+  help.textContent="Safari: Chia sẻ → Thêm vào Màn hình chính.";
+  button.addEventListener("click",()=>alert("Trên Safari: bấm nút Chia sẻ (ô vuông có mũi tên lên) → Thêm vào Màn hình chính → Thêm."));
+ }else{
+  button.textContent="Cách cài";
+  button.addEventListener("click",async()=>{
+   if(installPromptEvent){
+    const event=installPromptEvent;installPromptEvent=null;
+    event.prompt();await event.userChoice;return;
+   }
+   alert("Trên Chrome: mở menu ⋮ → Thêm vào màn hình chính hoặc Cài đặt ứng dụng.");
+  });
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPromptEvent=event;button.textContent="Cài ứng dụng";help.textContent="Đã sẵn sàng cài đặt trên thiết bị.";});
+ }
+ window.addEventListener("appinstalled",()=>{area.hidden=true;installPromptEvent=null});
+}
+setupPwaInstall();
