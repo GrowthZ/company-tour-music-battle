@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101828">
+<meta name="description" content="Điều khiển game đoán nhạc và quiz trên xe Company Tour ICTU × CodeGym">
+<title>Music Battle — ICTU × CodeGym</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="shell">
+<header><div class="eyebrow">ICTU × CODEGYM · COMPANY TOUR 16.12.2026</div><div class="heading"><div><h1>Music Battle</h1><p>MC Control • Trên xe • 2 đội</p></div><span class="live">● ROAD TRIP</span></div></header>
+<nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="setup">⚙ Chuẩn bị</button></nav>
+<section class="scoreboard">
+<div class="team"><span>ĐỘI TRÁI</span><strong id="score0">0</strong><div class="scorebtn"><button data-team="0" data-points="10">+10</button><button data-team="0" data-points="20">+20</button><button data-team="0" data-points="-10">−10</button></div></div>
+<div class="team orange"><span>ĐỘI PHẢI</span><strong id="score1">0</strong><div class="scorebtn"><button data-team="1" data-points="10">+10</button><button data-team="1" data-points="20">+20</button><button data-team="1" data-points="-10">−10</button></div></div>
+</section>
+<div class="scorefoot"><span id="leader">Hai đội đang hòa</span><button class="textbutton" id="resetScore">Đặt lại điểm</button></div>
+<div id="musicPanel">
+<section class="card">
+<div class="minilabel" id="trackNo">BÀI 01 / 40</div><div class="trackhead"><div><h2 id="trackName">Đang tải…</h2><p id="trackSinger"></p></div><button class="outline" id="hideAnswer">Ẩn đáp án</button></div>
+<div class="status"><span id="sourceBadge">Đang kiểm tra nguồn</span><span id="playedBadge"></span></div>
+<div class="player" id="playerContainer"><div id="youtubePlayer"></div><div id="loadingPlayer">Chọn bài có nguồn YouTube và nhấn phát</div></div>
+<div class="message" id="message" role="status">Sẵn sàng.</div>
+<label class="fieldlabel">THỜI LƯỢNG PHÁT</label><div class="durations" id="durationButtons"></div>
+<div class="playrow"><button class="mainbtn" id="playIntro">▶ Nhạc dạo</button><button class="mainbtn warm" id="playChorus">♫ Điệp khúc</button></div>
+<div class="playrow secondaryrow"><button id="stopBtn">■ Dừng</button><button id="replayBtn">↻ Phát lại</button><button id="nextBtn">→ Bài tiếp</button></div>
+<div class="externalrow"><a id="musicLink" href="https://music.youtube.com" target="_blank" rel="noopener">Mở YouTube Music ↗</a><button id="markBtn" class="outline">✓ Đã chơi</button></div>
+<details id="songSetup"><summary>Tùy chỉnh nguồn và mốc thời gian</summary><div class="fields"><label>Link YouTube / ID video<input id="videoUrl" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."></label><div class="twocol"><label>Nhạc dạo (giây)<input id="introAt" type="number" min="0" step="1" value="0"></label><label>Điệp khúc (giây)<input id="chorusAt" type="number" min="0" step="1" value="0"></label></div><p class="hint">Mốc điệp khúc chưa được xác minh sẵn. Khi nghe tới đoạn muốn dùng, bấm “Lấy mốc hiện tại”.</p><div class="smallrow"><button id="captureIntro">Lấy mốc → Nhạc dạo</button><button id="captureChorus">Lấy mốc → Điệp khúc</button><button id="saveSong" class="mainbtn">Lưu nguồn</button></div><button id="searchSource">Tìm bản audio trên YouTube Music ↗</button></div></details>
+</section>
+<section class="card"><div class="listhead"><div><h2>Ngân hàng bài hát</h2><p id="countSummary">40 bài • 0 đã chơi</p></div><button id="randomBtn" class="outline">⇄ Ngẫu nhiên</button></div><div class="filters"><input id="search" type="search" placeholder="Tìm tên bài, ca sĩ…"><select id="filter"><option value="all">Tất cả</option><option value="linked">Đã có nguồn</option><option value="unplayed">Chưa chơi</option></select></div><div class="songlist" id="songList"></div></section>
+</div>
+<div id="quizPanel" class="hidden"><section class="card"><div class="minilabel" id="quizCount"></div><h2 id="quizQuestion"></h2><div class="answer hidden" id="quizAnswer"></div><div class="playrow"><button id="showQuiz" class="mainbtn">Hiện đáp án</button><button id="nextQuiz">Câu tiếp →</button></div></section></div>
+<div id="setupPanel" class="hidden"><section class="card"><h2>Hướng dẫn trước giờ lên xe</h2><ol><li>Mở trên Chrome hoặc Safari, giữ màn hình bật và kết nối loa xe qua Bluetooth.</li><li>Nhấn thử một bài có nhãn <b>Đã gắn nguồn</b>, sau đó chọn 5 giây hoặc 60 giây.</li><li>Với bài chưa có nguồn, mở YouTube Music tìm bài và dán link video vào phần tùy chỉnh.</li><li>Thời điểm điệp khúc từng bản nhạc chưa xác minh; anh có thể phát thử và bấm <b>Lấy mốc → Điệp khúc</b> để lưu.</li><li>Nếu YouTube không cho nhúng, bấm <b>Mở YouTube Music</b> để nghe qua ứng dụng đăng nhập Premium.</li></ol><p class="hint">Website không đăng nhập hộ anh và không truy cập thư viện Premium. Trình nhúng YouTube có thể hiển thị quảng cáo hoặc từ chối phát, dù tài khoản YouTube Music của anh là Premium.</p><div class="playrow"><button id="exportBtn">Xuất dữ liệu MC</button><button id="resetPlayed">Xóa dấu đã chơi</button></div></section></div>
+<footer>Ứng dụng HTML tĩnh • Không tải hoặc lưu trữ tệp nhạc có bản quyền • Dữ liệu MC lưu trên thiết bị này</footer>
+</div>
+<script src="https://www.youtube.com/iframe_api"></script><script src="./app.js" defer></script>
+</body></html>
