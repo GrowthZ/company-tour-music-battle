@@ -17,7 +17,7 @@
 <body>
 <div class="shell">
 <header><div class="eyebrow">ICTU × CODEGYM · COMPANY TOUR 16.12.2026</div><div class="heading"><div><h1>Music Battle</h1><p>MC Control • Trên xe • 2 đội</p></div><span class="live">● ROAD TRIP</span></div></header>
-<nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="agenda">◷ Agenda</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="script">☷ Kịch bản</button><button class="tab" data-tab="setup">⚙ Cài đặt</button></nav>
+<nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="offline">↓ Offline</button><button class="tab" data-tab="agenda">◷ Agenda</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="script">☷ Kịch bản</button><button class="tab" data-tab="setup">⚙ Cài đặt</button></nav>
 <section class="scoreboard">
 <div class="team"><span>ĐỘI TRÁI</span><strong id="score0">0</strong><div class="scorebtn"><button data-team="0" data-points="10">+10</button><button data-team="0" data-points="20">+20</button><button data-team="0" data-points="-10">−10</button></div></div>
 <div class="team orange"><span>ĐỘI PHẢI</span><strong id="score1">0</strong><div class="scorebtn"><button data-team="1" data-points="10">+10</button><button data-team="1" data-points="20">+20</button><button data-team="1" data-points="-10">−10</button></div></div>
@@ -47,6 +47,43 @@
 <section class="card"><div class="listhead"><div><h2>Ngân hàng bài hát</h2><p id="countSummary">48 bài • 0 đã chơi</p></div><div class="bank-actions"><button id="randomBtn" class="outline">⇄ Ngẫu nhiên</button><button id="openAddSong" class="mainbtn" type="button">+ Thêm bài</button></div></div><div class="filters"><input id="search" type="search" placeholder="Tìm tên bài, ca sĩ…"><select id="filter"><option value="all">Tất cả</option><option value="linked">Đã có nguồn</option><option value="unplayed">Chưa chơi</option></select></div><div class="songlist" id="songList"></div><button id="restoreSongs" class="outline restore">Khôi phục bài mặc định đã xóa</button></section>
 </div>
 
+
+<div id="offlinePanel" class="hidden">
+ <section class="card offline-card">
+  <div class="minilabel">DÙNG KHI MẤT MẠNG · LƯU TRÊN ĐIỆN THOẠI</div>
+  <h2>Thư viện Offline</h2>
+  <p class="hint">Nhập các tệp âm thanh anh có quyền sử dụng. Có thể chọn nhiều MP3/M4A cùng lúc hoặc một tệp mix dài. Không tải nhạc từ YouTube.</p>
+  <label class="offline-upload" for="offlineFiles"><strong>+ Nhập nhạc từ thiết bị</strong><span>Chọn nhiều tệp cùng lúc · MP3, M4A, WAV, OGG</span></label>
+  <input id="offlineFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple>
+  <p id="offlineImportStatus" class="hint" role="status">Nhạc được lưu bằng IndexedDB trên thiết bị này, không đồng bộ lên máy chủ.</p>
+  <div class="offline-storage"><strong id="offlineTotal">0 bài</strong><span id="offlineNetwork"></span></div>
+  <div id="offlineList" class="offline-list"></div>
+ </section>
+ <section class="card offline-player">
+  <div class="minilabel">TRÌNH PHÁT TẠI MÁY</div>
+  <h2 id="offlineNow">Chưa chọn bài</h2>
+  <audio id="offlineAudio" preload="metadata" controls playsinline></audio>
+  <div class="offline-seek"><span id="offlineClock">00:00 / 00:00</span><button type="button" id="offlineSeekStart">Về mốc bắt đầu</button></div>
+  <label class="fieldlabel" for="offlineStart">MỐC BẮT ĐẦU (GIÂY)</label>
+  <input id="offlineStart" type="number" min="0" step="1" value="0" inputmode="numeric">
+  <div class="offline-actions"><button id="offlineClip" type="button" class="mainbtn">▶ Phát 10s</button><button id="offlineFull" type="button" class="mainbtn">♫ Phát cả bài</button><button id="offlinePause" type="button">■ Dừng</button></div>
+  <details class="offline-chapters"><summary>Chia mốc bài trong tệp mix dài</summary>
+   <p class="hint">Dán mốc từ description, mỗi dòng theo dạng <code>00:00 Tên bài</code> hoặc <code>01:02:35 Tên bài</code>. Đây là mốc để phát trên tệp anh đã nhập, không lấy nhạc từ link.</p>
+   <textarea id="offlineChapterInput" rows="6" placeholder="00:00 Bài đầu tiên&#10;04:09 Bài thứ hai&#10;08:36 Bài thứ ba"></textarea>
+   <button id="offlineSaveChapters" type="button" class="outline">Lưu các mốc</button>
+   <div id="offlineChapterButtons" class="offline-chapter-buttons"></div>
+  </details>
+ </section>
+ <section class="card">
+ <h2>Video mix có chia mốc bài</h2>
+ <p class="hint">Mở trong YouTube khi có mạng, có thể dùng tính năng tải xuống chính thức của YouTube Premium để nghe offline trong ứng dụng YouTube. Các bản tải đó không chuyển được vào thư viện PWA.</p>
+ <div class="offline-links">
+  <a href="https://www.youtube.com/watch?v=0WRktKu8djY" target="_blank" rel="noopener">Orinn Mix · Nhạc trẻ remix 2026 · 15 bài, có mốc thời gian ↗</a>
+  <a href="https://www.youtube.com/watch?v=NdxNYCTJO08" target="_blank" rel="noopener">Orinn Mix · TikTok remix 2026 · 16 bài, có mốc thời gian ↗</a>
+  <a href="https://www.youtube.com/watch?v=nDVyILdjKrA" target="_blank" rel="noopener">Nhạc Gen Z chill · Tracklist trong mô tả ↗</a>
+ </div>
+ </section>
+</div>
 <div id="agendaPanel" class="hidden"><section class="card agenda-card">
 <div class="listhead"><div><div class="minilabel">COMPANY TOUR · 16/12/2026</div><h2>Agenda trên xe</h2><p>Thời gian tính từ lúc khởi hành mỗi chặng, có thể điều chỉnh theo thực tế.</p></div><button type="button" id="resetAgenda" class="outline">Đặt lại</button></div>
 <div class="agenda-switch" role="group" aria-label="Chọn chặng"><button id="agendaOutbound" class="active" type="button">Chặng đi</button><button id="agendaReturn" type="button">Chặng về</button></div>
