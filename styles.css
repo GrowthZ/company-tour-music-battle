@@ -136,3 +136,32 @@ nav .tab{flex:1 1 0;min-width:0}
 .offline-chapter-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .offline-chapter-buttons button{font-size:12px;padding:8px 10px;background:#26496d;color:#edf6ff;border:1px solid #4b7b9e;border-radius:10px}
 .offline-links{display:grid;gap:8px;margin-top:10px}.offline-links a{display:block;background:#1d304b;padding:11px;border:1px solid #3d5a7f;border-radius:10px;color:#a9d2ff;font-size:14px;overflow-wrap:anywhere}
+
+/* Optional scoreboard: starts collapsed and only consumes height when requested. */
+.score-details{border:1px solid #334d6b;border-radius:13px;background:#16243a;margin:9px 0 4px;overflow:hidden}
+.score-details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:10px 13px;color:#dceafb;min-height:46px}
+.score-details>summary::-webkit-details-marker{display:none}
+.score-details>summary::after{content:"⌄";font-size:19px;color:#a9c5e9;order:3}
+.score-details[open]>summary::after{content:"⌃"}
+.score-summary-label{font-weight:750;font-size:13px}
+.score-optional{font-size:11px;color:#9eb1c7;font-weight:500}
+.score-summary-numbers{font-weight:850;font-size:15px;font-variant-numeric:tabular-nums;color:#fff;margin-left:auto}
+.score-details .scoreboard{margin:4px 10px}
+.score-details .scorefoot{padding:6px 13px 12px}
+/* Keep active track and all playback controls pinned while browsing the song bank. */
+#musicPanel{min-width:0}
+.music-toolbar{position:sticky;top:0;z-index:29;background:#0e1a2d;border:1px solid #48678b;border-radius:15px;margin:9px 0 12px;box-shadow:0 7px 24px #040a16dc;isolation:isolate}
+.music-toolbar-inner{padding:11px 12px 7px}
+.music-toolbar .trackhead{align-items:center}
+.music-toolbar .trackhead h2{font-size:17px;margin:2px 0;line-height:1.25;max-height:2.5em;overflow:hidden}
+.music-toolbar .trackhead p{font-size:11px;margin:0;max-height:1.5em;overflow:hidden}
+.music-toolbar .minilabel{font-size:10px}
+.music-toolbar .trackhead .outline{padding:7px 8px;min-height:36px;font-size:11px}
+.music-toolbar .fieldlabel{font-size:9px;margin:7px 0 3px}
+.music-toolbar .durations{gap:4px}
+.music-toolbar .durations button{padding:6px 0;min-height:32px;font-size:11px}
+.music-toolbar .playrow{margin:5px 0;gap:6px}
+.music-toolbar .playrow button{min-height:39px;padding:6px 3px;font-size:12px;border-radius:9px}
+.music-toolbar .secondaryrow button{min-height:36px;font-size:11px}
+@media(min-width:600px){.music-toolbar-inner{padding:11px 17px 8px}.music-toolbar .trackhead h2{font-size:19px}}
+@media(max-width:540px){.music-toolbar{margin:7px 0 9px;border-radius:12px;top:0}.music-toolbar-inner{padding:7px 9px 5px}.music-toolbar .trackhead h2{font-size:15px}.music-toolbar .trackhead p{font-size:10px}.music-toolbar .playrow button{min-height:38px}}
