@@ -17,3 +17,55 @@ button,summary,a,select{-webkit-tap-highlight-color:transparent;touch-action:man
 .pwa-install[hidden]{display:none!important}
 
 .quiz-game{padding:18px 0 10px;min-height:188px}.quiz-game h2{font-size:clamp(21px,5vw,29px);line-height:1.32;margin:12px 0 16px}.quiz-comment{background:#22354d;border-left:3px solid #efab5a;padding:12px;color:#dbe8ff;border-radius:8px;font-size:14px;margin:10px 0}.quiz-game .answer{font-size:17px}
+
+/* Mobile-first MC layout: no horizontal overflow and comfortable bottom navigation */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.shell{width:100%;max-width:820px;min-width:0;overflow-x:clip}
+.shell>*{max-width:100%;min-width:0}
+.card,.trackhead,.listhead,.heading,.scoreboard,.songline,.filters,.externalrow,.playrow,.fields,.twocol{min-width:0;max-width:100%}
+.trackhead>div,.listhead>div,.heading>div,.externalrow>*{min-width:0}
+.trackhead h2,.trackhead p,.listhead h2,.heading h1{overflow-wrap:anywhere}
+.trackhead{gap:8px}.trackhead .outline{font-size:12px;padding:9px 7px}
+nav{gap:4px}nav button{min-width:0;font-size:12px;white-space:nowrap;padding:11px 1px}
+.bank-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bank-actions button{font-size:12px;padding:8px 10px}
+.player iframe{max-width:100%;border:0}
+.player{width:100%;max-width:100%;min-width:0;overflow:hidden}
+.songitem,.songline{min-width:0}
+.songitem .songtext{min-width:0;max-width:100%}
+button,input,select,textarea{max-width:100%}
+@media(max-width:540px){
+ .shell{padding-left:10px;padding-right:10px;padding-bottom:max(98px,env(safe-area-inset-bottom,0px) + 86px)}
+ header{padding-top:5px}.eyebrow{font-size:10px}
+ .heading h1{font-size:29px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:60;margin:0;padding:7px max(7px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-right));background:#111b2c;border-top:1px solid #31425c;box-shadow:0 -10px 28px #050c1b99}
+ nav button{font-size:11px;min-height:44px}
+ .scoreboard{margin-top:6px;gap:7px}
+ .team{padding:7px 8px;border-radius:13px}.team strong{font-size:29px}.team span{font-size:10px}
+ .scorebtn button{font-size:11px;padding:5px 0;min-height:34px}
+ .scorefoot{font-size:11px}
+ .card{padding:12px;border-radius:15px;margin:10px 0}
+ .playrow button{min-height:48px}
+ .durations{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .durations button{min-width:0}
+ .filters{grid-template-columns:minmax(0,1fr) 112px}
+ .filters select{padding-left:7px;padding-right:4px;font-size:16px}
+ .songlist{max-height:300px}
+ .minilabel{font-size:10px}
+ .externalrow{flex-wrap:wrap}
+}
+.song-dialog{width:min(480px,calc(100vw - 24px));max-width:100%;max-height:90dvh;border:1px solid #506a88;border-radius:20px;background:#16243a;color:#fff;padding:0;margin:auto;box-shadow:0 22px 75px #0009;overflow:auto;overscroll-behavior:contain}
+.song-dialog::backdrop{background:#030916d9;backdrop-filter:blur(3px)}
+.dialog-sheet{padding:19px}.dialog-title{display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:16px}
+.dialog-title h2{margin:3px 0}.dialog-close{background:#263954;border:1px solid #4b6689;color:#fff;border-radius:10px;min-width:42px;min-height:42px;font-size:18px}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.dialog-actions button{min-height:48px;border-radius:10px}
+@media(max-width:540px){.song-dialog{width:100%;max-height:85dvh;position:fixed;top:auto;bottom:0;margin:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);max-width:100%}}
+.mc-script .listhead{align-items:center}
+.mc-script .listhead .outline{white-space:nowrap}
+.script-stage{background:#101d30;border:1px solid #334d6a;border-radius:14px;margin-top:12px;padding:16px;min-height:220px}
+.script-stage-top{display:flex;justify-content:space-between;color:#a3bbd6;font-size:11px;font-weight:700;gap:10px}
+.script-stage h2{margin:14px 0}.script-text{font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#eff5fd}
+#scriptEditor{font-size:16px!important;resize:vertical;width:100%;min-height:260px;line-height:1.55}
+.script-tools{margin-top:18px}.script-tools summary{color:#bdd6ef}
+#scriptEditActions[hidden]{display:none!important}
