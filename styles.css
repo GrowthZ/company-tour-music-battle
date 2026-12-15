@@ -15,3 +15,5 @@ button,summary,a,select{-webkit-tap-highlight-color:transparent;touch-action:man
 @media(max-width:360px){.pwa-install{align-items:stretch;flex-direction:column}.pwa-install button{width:100%}}
 
 .pwa-install[hidden]{display:none!important}
+
+.quiz-game{padding:18px 0 10px;min-height:188px}.quiz-game h2{font-size:clamp(21px,5vw,29px);line-height:1.32;margin:12px 0 16px}.quiz-comment{background:#22354d;border-left:3px solid #efab5a;padding:12px;color:#dbe8ff;border-radius:8px;font-size:14px;margin:10px 0}.quiz-game .answer{font-size:17px}
