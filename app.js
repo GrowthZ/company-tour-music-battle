@@ -472,7 +472,7 @@ function offParseChapters(raw){
  return rows.sort((a,b)=>a.at-b.at).filter((e,i,arr)=>i===0||e.at!==arr[i-1].at);
 }
 function offStopTimer(){if(offTimer!==null){clearTimeout(offTimer);offTimer=null}offEndAt=null}
-function stopOffline(){offStopTimer();offlineAudio.pause()}
+function stopOffline(){offStopTimer();offlineAudio.pause();offDrawPlayback()}
 function offRelease(){stopOffline();offlineAudio.removeAttribute("src");offlineAudio.load();if(offObjectUrl){URL.revokeObjectURL(offObjectUrl);offObjectUrl=null}}
 async function offRefresh(){
  try{offRows=await offAll()}catch(e){offStatus(e.message);return}
@@ -505,7 +505,31 @@ function offDrawChapters(){
  const entry=offRows.find(e=>e.id===offCurrent);
  for(const c of entry?.chapters||[]){const b=document.createElement("button");b.type="button";b.textContent=offClock(c.at)+" "+c.label;b.onclick=()=>{$("offlineStart").value=c.at;offPlay(false)};wrap.append(b)}
 }
+function offDrawPlayback(){
+ const playing=!offlineAudio.paused&&!offlineAudio.ended;
+ const clip=offEndAt!==null;
+ $("offlineClip").textContent=playing&&clip?"❚❚ Tạm dừng":"▶ Phát 10s";
+ $("offlineFull").textContent=playing&&!clip?"❚❚ Tạm dừng":"♫ Phát cả bài";
+ $("offlineClip").classList.toggle("is-playing",playing&&clip);
+ $("offlineFull").classList.toggle("is-playing",playing&&!clip);
+ $("offlineClip").setAttribute("aria-pressed",String(playing&&clip));
+ $("offlineFull").setAttribute("aria-pressed",String(playing&&!clip));
+}
+function offScheduleClip(){
+ if(offTimer!==null)clearTimeout(offTimer);
+ if(offEndAt===null||offlineAudio.paused)return;
+ if(offlineAudio.currentTime>=offEndAt){stopOffline();offStatus("Đã phát đủ 10 giây.");return}
+ offTimer=setTimeout(offScheduleClip,140);
+}
 async function offPlay(clip){
+ if(offCurrent!==null&&offlineAudio.src&&!offlineAudio.paused&&!offlineAudio.ended&&((clip&&offEndAt!==null)||(!clip&&offEndAt===null))){
+  offlineAudio.pause();
+  if(offTimer!==null){clearTimeout(offTimer);offTimer=null}
+  offDrawPlayback();offStatus("Đã tạm dừng.");return
+ }
+ if(offCurrent!==null&&offlineAudio.src&&offlineAudio.paused&&offlineAudio.currentTime>0&&!offlineAudio.ended&&((clip&&offEndAt!==null)||(!clip&&offEndAt===null))){
+  try{await offlineAudio.play();if(clip)offScheduleClip();offDrawPlayback();offStatus("Đang tiếp tục phát.");return}catch(e){offStatus("Không phát được: "+e.message);return}
+ }
  if(offCurrent===null){offStatus("Hãy chọn bài offline trước.");return}
  if(!offlineAudio.src){await offChoose(offCurrent);if(!offlineAudio.src)return}
  // Stop YouTube to avoid simultaneous audio streams.
@@ -515,12 +539,8 @@ async function offPlay(clip){
  if(Number.isFinite(offlineAudio.duration)&&sec>=offlineAudio.duration){offStatus("Mốc bắt đầu nằm ngoài thời lượng tệp.");return}
  try{
   offlineAudio.currentTime=sec;await offlineAudio.play();
-  if(clip){
-   const end=sec+10;
-   offEndAt=end;
-   const schedule=()=>{if(offlineAudio.paused||offEndAt===null)return;if(offlineAudio.currentTime>=end){stopOffline();offStatus("Đã phát đủ 10 giây.");return}offTimer=setTimeout(schedule,140)};
-   schedule();
-  }
+  if(clip){offEndAt=sec+10;offScheduleClip()}
+  offDrawPlayback();
   offStatus(clip?"Đang phát đoạn 10 giây.":"Đang phát cả bài offline.");
  }catch(e){offStatus("Không phát được tệp: "+e.message)}
 }
@@ -549,10 +569,11 @@ offlineAudio.ontimeupdate=()=>{
  $("offlineClock").textContent=offClock(offlineAudio.currentTime)+" / "+offClock(offlineAudio.duration);
  if(offEndAt!==null&&offlineAudio.currentTime>=offEndAt){stopOffline();offStatus("Đã phát đủ 10 giây.")}
 };
-offlineAudio.onended=()=>{offStopTimer();offStatus("Đã phát hết tệp.")};
-offlineAudio.onplay=()=>{ambientMode=null;stop();drawAmbient()};
+offlineAudio.onended=()=>{offStopTimer();offDrawPlayback();offStatus("Đã phát hết tệp.")};
+offlineAudio.onplay=()=>{ambientMode=null;stop();drawAmbient();offDrawPlayback()};
+offlineAudio.onpause=()=>{if(offTimer!==null){clearTimeout(offTimer);offTimer=null}offDrawPlayback()};
 function offNetwork(){
  const online=navigator.onLine;$("offlineNetwork").textContent=online?"Đang có mạng":"Thiết bị đang offline";
 }
 window.addEventListener("online",offNetwork);window.addEventListener("offline",offNetwork);
-offNetwork();offRefresh();
+offNetwork();offDrawPlayback();offRefresh();
