@@ -110,3 +110,29 @@ button,input,select,textarea{max-width:100%}
 .ambient-track-button{width:100%;text-align:left;padding:8px 10px;border-radius:9px;background:#1d304a;color:#eaf2fb;border:1px solid #344c6d;font-size:13px;overflow-wrap:anywhere}
 .ambient-track-button:disabled{opacity:.45}
 @media(max-width:350px){.ambient-presets{gap:6px}.ambient-preset{padding:10px 8px}.ambient-preset strong{font-size:14px}.ambient-actions button{font-size:12px}}
+
+/* Local offline music library, usable with no network after first PWA install */
+nav .tab{flex:1 1 0;min-width:0}
+@media(max-width:540px){nav .tab{font-size:10px;letter-spacing:-.3px;padding-left:0;padding-right:0}}
+.offline-card,.offline-player{min-width:0}
+.offline-upload{display:flex;flex-direction:column;gap:5px;background:#24416b;border:1px dashed #81b1ed;border-radius:14px;padding:18px;text-align:center;cursor:pointer;margin:13px 0 10px}
+.offline-upload strong{font-size:16px}.offline-upload span{color:#bbd3ec;font-size:12px}
+#offlineFiles{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.offline-storage{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#a9c4e2;margin:13px 0;flex-wrap:wrap}
+.offline-list{display:flex;flex-direction:column;gap:8px}
+.offline-song{padding:12px;border-radius:12px;background:#1d304b;border:1px solid #395575;overflow-wrap:anywhere}
+.offline-song.selected{border-color:#72b1ef}
+.offline-song-title{font-weight:700}
+.offline-song-actions{display:flex;gap:8px;margin-top:6px}
+.offline-song-actions button{border-radius:9px;background:#2e496e;border:1px solid #6585ac;color:white;min-height:40px;padding:6px 16px}
+.offline-player audio{width:100%;display:block;margin:10px 0 13px}
+.offline-player input{width:100%}
+.offline-seek{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#a5c3e2;margin:7px 0 12px}
+.offline-seek button{font-size:12px;min-height:38px}
+.offline-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0}
+.offline-actions button{font-size:12px;padding:8px 5px;min-height:46px;border-radius:10px}
+.offline-chapters{margin-top:13px}.offline-chapters summary{cursor:pointer;color:#c9dff6;font-weight:700}
+.offline-chapters textarea{display:block;width:100%;font-size:16px;line-height:1.5;resize:vertical;background:#101c30;color:#edf6fe;border:1px solid #415a7b;border-radius:10px;padding:10px;margin:10px 0}
+.offline-chapter-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.offline-chapter-buttons button{font-size:12px;padding:8px 10px;background:#26496d;color:#edf6ff;border:1px solid #4b7b9e;border-radius:10px}
+.offline-links{display:grid;gap:8px;margin-top:10px}.offline-links a{display:block;background:#1d304b;padding:11px;border:1px solid #3d5a7f;border-radius:10px;color:#a9d2ff;font-size:14px;overflow-wrap:anywhere}
