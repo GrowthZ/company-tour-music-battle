@@ -170,3 +170,8 @@ nav .tab{flex:1 1 0;min-width:0}
 .music-toolbar .is-playing,.offline-actions .is-playing{background:#1c7059!important;border-color:#77dab4!important;color:#fff!important;box-shadow:inset 0 0 0 1px #92e0c4}
 .ambient-preset.active{transition:background .15s,border-color .15s}
 .ambient-preset.active:has(strong){border-width:2px}
+
+.quick-offline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 1px 8px}
+.quick-offline button{min-height:44px;padding:9px 12px}
+.quick-offline span{font-size:12px;color:#a8bfdc;flex:1 1 160px}
+@media(max-width:390px){.quick-offline button{width:100%}}
