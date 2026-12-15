@@ -507,6 +507,7 @@ offlineAudio.ontimeupdate=()=>{
  if(offEndAt!==null&&offlineAudio.currentTime>=offEndAt){stopOffline();offStatus("Đã phát đủ 10 giây.")}
 };
 offlineAudio.onended=()=>{offStopTimer();offStatus("Đã phát hết tệp.")};
+offlineAudio.onplay=()=>{ambientMode=null;stop();drawAmbient()};
 function offNetwork(){
  const online=navigator.onLine;$("offlineNetwork").textContent=online?"Đang có mạng":"Thiết bị đang offline";
 }
