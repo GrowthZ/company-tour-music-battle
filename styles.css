@@ -13,3 +13,5 @@ button,summary,a,select{-webkit-tap-highlight-color:transparent;touch-action:man
 .pwa-install button{border:1px solid #729ce3;border-radius:10px;padding:10px;white-space:nowrap;font-size:13px;min-height:44px}
 @media(display-mode:standalone){.pwa-install{display:none!important}}
 @media(max-width:360px){.pwa-install{align-items:stretch;flex-direction:column}.pwa-install button{width:100%}}
+
+.pwa-install[hidden]{display:none!important}
