@@ -18,12 +18,20 @@
 <div class="shell">
 <header><div class="eyebrow">ICTU × CODEGYM · COMPANY TOUR 16.12.2026</div><div class="heading"><div><h1>Music Battle</h1><p>MC Control • Trên xe • 2 đội</p></div><span class="live">● ROAD TRIP</span></div></header>
 <nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="offline">↓ Offline</button><button class="tab" data-tab="agenda">◷ Agenda</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="script">☷ Kịch bản</button><button class="tab" data-tab="setup">⚙ Cài đặt</button></nav>
+<details id="scoreDetails" class="score-details">
+<summary class="score-summary"><span class="score-summary-label">Bảng điểm hai đội <span class="score-optional">· Tùy chọn</span></span><span class="score-summary-numbers"><span id="scoreSummary0">0</span> : <span id="scoreSummary1">0</span></span></summary>
 <section class="scoreboard">
 <div class="team"><span>ĐỘI TRÁI</span><strong id="score0">0</strong><div class="scorebtn"><button data-team="0" data-points="10">+10</button><button data-team="0" data-points="20">+20</button><button data-team="0" data-points="-10">−10</button></div></div>
 <div class="team orange"><span>ĐỘI PHẢI</span><strong id="score1">0</strong><div class="scorebtn"><button data-team="1" data-points="10">+10</button><button data-team="1" data-points="20">+20</button><button data-team="1" data-points="-10">−10</button></div></div>
 </section>
 <div class="scorefoot"><span id="leader">Hai đội đang hòa</span><button class="textbutton" id="resetScore">Đặt lại điểm</button></div>
+</details>
 <div id="musicPanel">
+<section class="music-toolbar" aria-label="Điều khiển nhạc cố định"><div class="music-toolbar-inner"><div class="minilabel" id="trackNo">BÀI 01 / 48</div><div class="trackhead"><div><h2 id="trackName">Đang tải…</h2><p id="trackSinger"></p></div><button class="outline" id="hideAnswer">Ẩn đáp án</button></div>
+<div class="music-toolbar-controls"><label class="fieldlabel">THỜI LƯỢNG PHÁT</label><div class="durations" id="durationButtons"></div>
+<div class="playrow"><button class="mainbtn" id="playIntro">▶ Nhạc dạo</button><button class="mainbtn warm" id="playChorus">♫ Điệp khúc</button></div>
+<div class="playrow secondaryrow"><button id="stopBtn">■ Dừng</button><button id="replayBtn">↻ Phát lại</button><button id="nextBtn">→ Bài tiếp</button></div>
+</div></div></section>
 <section class="card ambient-card">
  <div class="minilabel">NHẠC TRÊN XE · PHÁT CẢ BÀI</div>
  <h2>Nhạc nền & Warm-up</h2>
@@ -34,13 +42,9 @@
  <details class="ambient-tracks"><summary>Xem danh sách bài gợi ý</summary><div id="ambientTrackList"></div></details>
  </section>
 <section class="card">
-<div class="minilabel" id="trackNo">BÀI 01 / 48</div><div class="trackhead"><div><h2 id="trackName">Đang tải…</h2><p id="trackSinger"></p></div><button class="outline" id="hideAnswer">Ẩn đáp án</button></div>
 <div class="status"><span id="sourceBadge">Đang kiểm tra nguồn</span><span id="playedBadge"></span></div>
 <div class="player" id="playerContainer"><div id="youtubePlayer"></div><div id="loadingPlayer">Chọn bài có nguồn YouTube và nhấn phát</div></div>
 <div class="message" id="message" role="status">Sẵn sàng.</div>
-<label class="fieldlabel">THỜI LƯỢNG PHÁT</label><div class="durations" id="durationButtons"></div>
-<div class="playrow"><button class="mainbtn" id="playIntro">▶ Nhạc dạo</button><button class="mainbtn warm" id="playChorus">♫ Điệp khúc</button></div>
-<div class="playrow secondaryrow"><button id="stopBtn">■ Dừng</button><button id="replayBtn">↻ Phát lại</button><button id="nextBtn">→ Bài tiếp</button></div>
 <div class="externalrow"><a id="musicLink" href="https://music.youtube.com" target="_blank" rel="noopener">Mở YouTube Music ↗</a><button id="markBtn" class="outline">✓ Đã chơi</button></div>
 <details id="songSetup"><summary>Tùy chỉnh nguồn và mốc thời gian</summary><div class="fields"><label>Link YouTube / ID video<input id="videoUrl" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."></label><div class="twocol"><label>Nhạc dạo (giây)<input id="introAt" type="number" min="0" step="1" value="0"></label><label>Điệp khúc (giây)<input id="chorusAt" type="number" min="0" step="1" value="0"></label></div><p class="hint">Mốc điệp khúc chưa được xác minh sẵn. Khi nghe tới đoạn muốn dùng, bấm “Lấy mốc hiện tại”.</p><div class="smallrow"><button id="captureIntro">Lấy mốc → Nhạc dạo</button><button id="captureChorus">Lấy mốc → Điệp khúc</button><button id="saveSong" class="mainbtn">Lưu nguồn</button></div><button id="searchSource">Tìm bản audio trên YouTube Music ↗</button></div></details>
 </section>
