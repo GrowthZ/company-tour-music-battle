@@ -74,7 +74,7 @@ function song(i){let base=RAW[i],override=state.custom[i]||{};return {title:base
 function message(t){$("message").textContent=t}
 function videoId(raw){let x=String(raw||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(x))return x;try{let u=new URL(x);let host=u.hostname.toLowerCase();if(!(host==="youtu.be"||host==="youtube.com"||host==="www.youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"||host==="youtube-nocookie.com"||host==="www.youtube-nocookie.com"))return "";let id=host==="youtu.be"?u.pathname.split("/")[1]:(u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop());return /^[A-Za-z0-9_-]{11}$/.test(id)?id:""}catch{return ""}}
 function musicUrl(s){return s.id?"https://music.youtube.com/watch?v="+encodeURIComponent(s.id):"https://music.youtube.com/search?q="+encodeURIComponent(s.title+" "+s.artist)}
-function activeTab(name){["music","quiz","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
+function activeTab(name){["music","quiz","script","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
 function drawScores(){[0,1].forEach(i=>{$("score"+i).textContent=state.score[i]});let a=state.score[0],b=state.score[1];$("leader").textContent=a===b?"Hai đội đang hòa":a>b?"Đội trái hơn "+(a-b)+" điểm":"Đội phải hơn "+(b-a)+" điểm"}
 function updateDuration(){let root=$("durationButtons");root.replaceChildren();[3,5,10,15,30,60,0].forEach(n=>{let b=document.createElement("button");b.textContent=n?n+"s":"Full";b.className=n===state.duration?"active":"";b.onclick=()=>{state.duration=n;updateDuration()};root.appendChild(b)})}
 function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":s.type==="remix"?"Đã gắn Remix":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
@@ -120,18 +120,20 @@ async function addSongByLink(ev){
  }catch{}
  state.addedSongs.push([title,artist,id,"audio"]);
  RAW.push([title,artist,id,"audio"]);
- persist();field.value="";selectSong(RAW.length-1);
+ persist();field.value="";selectSong(RAW.length-1);closeAddSongDialog();
  feedback.textContent=title.startsWith("Bài YouTube ")? "Đã thêm bài. Không lấy được tên tự động; có thể đổi tên sau.":"Đã thêm: "+title;
  btn.disabled=false;btn.textContent="+ Thêm bài";
 }
+function openAddSongDialog(){const d=$("addSongDialog");$("addSongFeedback").textContent="Dán link YouTube hoặc YouTube Music để thêm.";if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");setTimeout(()=>$("addSongUrl").focus(),60)}
+function closeAddSongDialog(){const d=$("addSongDialog");if(d.open&&typeof d.close==="function")d.close();else d.removeAttribute("open")}
 function restoreDefault(){if(!state.removedDefault.length){message("Không có bài mặc định nào bị xóa.");return}state.removedDefault=[];persist();redrawCurrent();message("Đã khôi phục các bài mặc định.")}
 
 function quizPool(){let v=$("quizCategory").value;return QUESTIONS.map((q,i)=>i).filter(i=>v==="all"||QUESTIONS[i][0]===v)}
 function redrawQuiz(){let pool=quizPool();if(!pool.includes(state.quiz))state.quiz=pool[0]??0;let q=QUESTIONS[state.quiz];$("quizCount").textContent="CÂU "+(pool.indexOf(state.quiz)+1)+" / "+pool.length+" · "+q[0];$("quizQuestion").textContent=q[1];$("quizAnswer").textContent="Đáp án: "+q[2];$("quizComment").textContent="MC: "+q[3];$("quizAnswer").classList.add("hidden");$("quizComment").classList.add("hidden");$("showQuiz").textContent="Hiện đáp án"}
 function nextQuiz(random=false){let pool=quizPool();if(!pool.length)return;if(random&&pool.length>1){let choices=pool.filter(i=>i!==state.quiz);state.quiz=choices[Math.floor(Math.random()*choices.length)]}else{state.quiz=pool[(pool.indexOf(state.quiz)+1)%pool.length]}redrawQuiz()}
-function exportData(){let json={exportedAt:new Date().toISOString(),config:state.custom,used:state.used,score:state.score,addedSongs:state.addedSongs,removedDefault:state.removedDefault};let blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"}),a=document.createElement("a"),link=URL.createObjectURL(blob);a.href=link;a.download="music-battle-mc-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(link),1500)}
+function exportData(){let json={exportedAt:new Date().toISOString(),config:state.custom,used:state.used,score:state.score,addedSongs:state.addedSongs,removedDefault:state.removedDefault,mcScripts:mcScripts};let blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"}),a=document.createElement("a"),link=URL.createObjectURL(blob);a.href=link;a.download="music-battle-mc-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(link),1500)}
 window.onYouTubeIframeAPIReady=function(){initYouTube()};
-function initYouTube(){if(!window.YT||!YT.Player||state.player)return;state.player=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:song(state.current).id||"M7lc1UVf-VE",playerVars:{playsinline:1,controls:1,rel:0,origin:window.location.origin},events:{onReady:function(){state.ready=true;$("playerContainer").classList.add("loaded");message("Trình phát YouTube đã sẵn sàng.");},onStateChange:function(ev){if(ev.data===YT.PlayerState.PLAYING)playingStarted();if(ev.data===YT.PlayerState.ENDED){clearTimeout(state.timer);message("Đã phát hết bài.")}},onError:function(ev){clearTimeout(state.timer);message("Video YouTube không nhúng được (mã "+ev.data+"). Hãy chọn bài khác hoặc bấm Mở YouTube Music.")}}})}
+function initYouTube(){if(!window.YT||!YT.Player||state.player)return;state.player=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:song(state.current).id||"M7lc1UVf-VE",playerVars:{playsinline:1,controls:1,fs:0,rel:0,origin:window.location.origin},events:{onReady:function(){state.ready=true;try{let iframe=state.player.getIframe();iframe.setAttribute("playsinline","");iframe.setAttribute("webkit-playsinline","");iframe.setAttribute("allow","autoplay; encrypted-media; picture-in-picture")}catch{}$("playerContainer").classList.add("loaded");message("Trình phát YouTube đã sẵn sàng.");},onStateChange:function(ev){if(ev.data===YT.PlayerState.PLAYING)playingStarted();if(ev.data===YT.PlayerState.ENDED){clearTimeout(state.timer);message("Đã phát hết bài.")}},onError:function(ev){clearTimeout(state.timer);message("Video YouTube không nhúng được (mã "+ev.data+"). Hãy chọn bài khác hoặc bấm Mở YouTube Music.")}}})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>activeTab(b.dataset.tab));
 document.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{let i=Number(b.dataset.team);state.score[i]=Math.max(0,(Number(state.score[i])||0)+Number(b.dataset.points));drawScores();persist()});
 $("resetScore").onclick=()=>{if(confirm("Xóa điểm hai đội?")){state.score=[0,0];drawScores();persist()}};
@@ -143,6 +145,10 @@ $("replayBtn").onclick=()=>handlePlay(state.part);
 $("nextBtn").onclick=()=>selectSong(available()[(available().indexOf(state.current)+1)%available().length]);
 $("markBtn").onclick=markSong;
 $("randomBtn").onclick=()=>{let choices=available().filter(i=>!state.used.includes(i)&&song(i).id);if(!choices.length)choices=available().filter(i=>!state.used.includes(i));if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);else message("Đã chơi hết "+available().length+" bài.")};
+$("openAddSong").onclick=openAddSongDialog;
+$("closeAddSong").onclick=closeAddSongDialog;
+$("cancelAddSong").onclick=closeAddSongDialog;
+$("addSongDialog").addEventListener("click",event=>{if(event.target===$("addSongDialog"))closeAddSongDialog()});
 $("addSongForm").addEventListener("submit",addSongByLink);$("restoreSongs").onclick=restoreDefault;
 $("search").oninput=redrawList;$("filter").onchange=redrawList;
 $("saveSong").onclick=saveEditor;
@@ -185,3 +191,43 @@ function setupPwaInstall(){
  window.addEventListener("appinstalled",()=>{area.hidden=true;installPromptEvent=null});
 }
 setupPwaInstall();
+
+
+const DEFAULT_MC_SCRIPT=[["Chào đoàn và mở đầu","10 phút","Em xin gửi lời chào tới các thầy cô, các anh chị và toàn thể các bạn sinh viên đang có mặt trên chuyến xe Company Tour hôm nay!\n\nAnh là Hoàng, Mentor bên CodeGym. Hôm nay anh kiêm thêm nhiệm vụ MC trên xe. Chúng ta sẽ cùng đến thăm FPT Software và CMC Global, quan sát môi trường làm việc thực tế và giao lưu với các anh chị trong ngành.\n\nMong rằng chuyến đi mang lại cho các bạn thêm một góc nhìn về công việc tương lai. Còn trên xe thì thoải mái nhé: hôm nay không review Sprint, không hỏi tiến độ Jira!"],["Làm quen và khởi động","15–20 phút","Trước khi đến doanh nghiệp, mình dành ít phút làm quen với nhau nhé! Mỗi bạn giới thiệu tên, lớp và một điều thú vị về mình trong khoảng 20 giây.\n\nAi từng đi Company Tour rồi giơ tay nào? Ai sáng nay dậy sớm nhất? Ai có năng khiếu ca hát thì anh ghi nhớ để lát nữa mời giao lưu!\n\nCảm ơn mọi người. Cả xe dành một tràng pháo tay cho chính mình nào!"],["Lịch trình và lưu ý","5–10 phút","Các bạn nhớ hôm nay có 5 team và Team Lead phụ trách kết nối thành viên. Khi đến doanh nghiệp, chú ý điểm tập trung, đúng giờ và giữ trật tự trong khu vực làm việc.\n\nCác bạn chuẩn bị câu hỏi để trao đổi với các anh chị kỹ sư. Chỉ chụp ảnh hoặc quay phim ở khu vực được doanh nghiệp cho phép.\n\nBây giờ cả xe nghỉ ngơi một chút. Anh sẽ quay lại với phần Quiz khi mọi người tỉnh táo hơn!"],["Mở màn Quiz Gen Z","2 phút","Mọi người đã tỉnh ngủ chưa ạ? Bây giờ anh có một trò nhỏ tên là 'Đố vui Gen Z – Bẻ lái bất ngờ'.\n\nLuật đơn giản: anh đọc câu hỏi, các bạn giơ tay giành quyền trả lời. Đúng được 10 điểm; sai thì nhường cơ hội cho bạn khác. Có những câu nhìn rất dễ mà chưa chắc trả lời đúng đâu nhé!\n\nChúng ta bắt đầu câu đầu tiên!"],["Chuyển sang Đấu trường âm nhạc","2 phút","Quiz vừa rồi cho thấy đoàn mình rất nhanh trí. Bây giờ thử xem các bạn có thực sự bắt trend nhanh như tốc độ lướt TikTok không!\n\nXe chia thành đội bên trái và đội bên phải, không ai phải đổi chỗ. Anh phát một đoạn nhạc, hai đội giơ tay đoán tên bài. Câu nào đúng được cộng điểm theo luật.\n\nSẵn sàng chưa? Bộ phận âm thanh cho bài đầu tiên!"],["Vòng nghe nhạc đoán bài","10 phút","Vòng đầu mỗi bài chỉ phát 5 giây. Nghe ra thì giơ tay, đừng hô đáp án cùng lúc.\n\nĐúng tên bài: 10 điểm. Nếu đoán đúng cả ca sĩ: thêm 5 điểm. Trả lời sai thì quyền trả lời chuyển sang đội còn lại.\n\nMC: Chính xác! Bạn này ngủ trên xe nhưng tai nghe nhạc vẫn hoạt động tốt.\n\nMC khi sai: Rất tự tin, rất dứt khoát… nhưng chưa đúng rồi!"],["Hát nối và hát cùng nhau","10 phút","Vòng tiếp theo không chỉ đoán đúng mà còn phải hát được nhé!\n\nAnh đưa ra một từ khóa như YÊU, MƯA, NHỚ hoặc EM. Hai đội lần lượt hát một đoạn có từ đó. Mỗi lượt có 5 giây suy nghĩ, không hát lại bài vừa dùng.\n\nSau đó anh sẽ bật điệp khúc một số bài quen thuộc ở chế độ 30–60 giây để mọi người cùng hát theo. Các bạn cứ ngồi tại chỗ, vỗ tay vừa phải để không ảnh hưởng tài xế."],["Công bố kết quả và xuống xe","5 phút","Như vậy chúng ta đã hoàn thành Đấu trường âm nhạc! Xin chúc mừng đội có số điểm cao hơn, cảm ơn cả hai đội đã tham gia rất nhiệt tình. Mọi người dành một tràng pháo tay cho nhau nào!\n\nChúng ta sắp đến nơi. Các bạn kiểm tra lại tư trang, trang phục, thẻ sinh viên và danh sách câu hỏi. Team Lead tập hợp thành viên theo hướng dẫn của BTC.\n\nTrên xe vui hết mình, còn khi vào doanh nghiệp thì cùng thể hiện tác phong chuyên nghiệp của sinh viên ICTU nhé!"],["Chặng về: nghỉ ngơi và chia sẻ","10–15 phút","Cả đoàn vừa có một ngày với khá nhiều hoạt động tại FPT Software và CMC Global. Trên đường về anh ưu tiên để mọi người nghỉ ngơi.\n\nKhi gần về đến trường, anh muốn mời 3–5 bạn chia sẻ ngắn: Điều gì hôm nay khiến bạn ấn tượng nhất? Có điều gì thay đổi suy nghĩ của bạn về nghề IT không?\n\nXin cảm ơn các thầy cô, các anh chị BTC và các bạn sinh viên đã đồng hành. Mong rằng chuyến đi giúp các bạn có thêm động lực học tập và định hướng công việc. Chúc mọi người buổi tối vui vẻ!"]];
+const SCRIPT_KEY="ictu-music-battle-mc-script-v1";
+let mcScripts;
+try{const v=JSON.parse(localStorage.getItem(SCRIPT_KEY)||"null");mcScripts=Array.isArray(v)&&v.length===DEFAULT_MC_SCRIPT.length&&v.every(s=>Array.isArray(s)&&s.length===3&&s.every(x=>typeof x==="string"))?v:DEFAULT_MC_SCRIPT.map(s=>[...s])}
+catch{mcScripts=DEFAULT_MC_SCRIPT.map(s=>[...s])}
+let scriptIndex=0,scriptEditing=false;
+function scriptSaveStorage(){try{localStorage.setItem(SCRIPT_KEY,JSON.stringify(mcScripts));return true}catch{return false}}
+function initScript(){
+ const sel=$("scriptSection");sel.replaceChildren();
+ mcScripts.forEach((s,i)=>{let option=document.createElement("option");option.value=String(i);option.textContent=(i+1)+". "+s[0];sel.append(option)});
+ scriptIndex=Math.min(Math.max(scriptIndex,0),mcScripts.length-1);
+ sel.value=String(scriptIndex);
+ $("scriptTitle").textContent=mcScripts[scriptIndex][0];
+ $("scriptDuration").textContent=mcScripts[scriptIndex][1];
+ $("scriptProgress").textContent=(scriptIndex+1)+" / "+mcScripts.length;
+ $("scriptText").textContent=mcScripts[scriptIndex][2];
+ $("scriptEditor").value=mcScripts[scriptIndex][2];
+ $("scriptText").classList.toggle("hidden",scriptEditing);
+ $("scriptEditor").classList.toggle("hidden",!scriptEditing);
+ $("scriptEditActions").hidden=!scriptEditing;
+ $("editScript").textContent=scriptEditing?"Đang chỉnh sửa":"✎ Chỉnh sửa";
+ $("scriptSection").disabled=scriptEditing;
+ $("prevScript").disabled=scriptEditing||scriptIndex===0;
+ $("nextScript").disabled=scriptEditing||scriptIndex===mcScripts.length-1;
+}
+function editMcScript(){scriptEditing=true;$("scriptStatus").textContent="Nhấn Lưu sau khi sửa. Kịch bản lưu trên thiết bị này.";initScript();$("scriptEditor").focus()}
+function saveMcScript(){mcScripts[scriptIndex][2]=$("scriptEditor").value.trim();let ok=scriptSaveStorage();scriptEditing=false;initScript();$("scriptStatus").textContent=ok?"Đã lưu kịch bản trên thiết bị.":"Không thể lưu trên trình duyệt; hãy xuất kịch bản để giữ bản sao."}
+function cancelMcScript(){scriptEditing=false;initScript();$("scriptStatus").textContent="Đã hủy chỉnh sửa."}
+function downloadScript(){const payload={version:1,exportedAt:new Date().toISOString(),sections:mcScripts};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="company-tour-mc-script.json";a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)}
+$("scriptSection").onchange=e=>{scriptIndex=Number(e.target.value);initScript()};
+$("editScript").onclick=()=>{if(!scriptEditing)editMcScript()};
+$("saveScript").onclick=saveMcScript;
+$("cancelScript").onclick=cancelMcScript;
+$("prevScript").onclick=()=>{if(scriptIndex>0){scriptIndex--;initScript()}};
+$("nextScript").onclick=()=>{if(scriptIndex<mcScripts.length-1){scriptIndex++;initScript()}};
+$("exportScript").onclick=downloadScript;
+$("restoreScript").onclick=()=>{if(confirm("Khôi phục toàn bộ kịch bản mẫu? Nội dung đã sửa trên điện thoại sẽ bị thay thế.")){mcScripts=DEFAULT_MC_SCRIPT.map(s=>[...s]);scriptEditing=false;scriptSaveStorage();initScript();$("scriptStatus").textContent="Đã khôi phục kịch bản mẫu."}};
+initScript();
