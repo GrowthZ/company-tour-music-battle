@@ -83,7 +83,7 @@ function redrawList(){let list=$("songList"),term=$("search").value.trim().toLoc
 let del=document.createElement("button");del.className="delete-song";del.type="button";del.title="Xóa khỏi danh sách";del.setAttribute("aria-label","Xóa "+s.title);del.textContent="✕";del.onclick=()=>removeSong(i);
 let line=document.createElement("div");line.className="songline";line.append(b,del);list.appendChild(line)});$("countSummary").textContent=available().length+" bài • "+available().filter(i=>song(i).id).length+" đã có nguồn • "+state.used.filter(i=>available().includes(i)).length+" đã chơi"}
 function stop(){state.session++;clearTimeout(state.timer);state.timer=null;state.pending=null;state.playing=false;if(state.ready)try{state.player.pauseVideo()}catch{}}
-function selectSong(i){if(!available().includes(i))return;ambientMode=null;stop();state.current=i;state.answerVisible=true;persist();redrawCurrent();message("Đã chọn bài "+String(i+1).padStart(2,"0")+". Chọn đoạn phát.");let s=song(i);if(state.ready&&s.id)try{state.player.cueVideoById({videoId:s.id,startSeconds:s.intro})}catch{}}
+function selectSong(i){if(!available().includes(i))return;ambientMode=null;drawAmbient();stop();state.current=i;state.answerVisible=true;persist();redrawCurrent();message("Đã chọn bài "+String(i+1).padStart(2,"0")+". Chọn đoạn phát.");let s=song(i);if(state.ready&&s.id)try{state.player.cueVideoById({videoId:s.id,startSeconds:s.intro})}catch{}}
 function markSong(){if(!state.used.includes(state.current))state.used.push(state.current);else state.used=state.used.filter(x=>x!==state.current);persist();redrawCurrent()}
 function handlePlay(part){ambientMode=null;drawAmbient();if(!available().length){message("Danh sách trống. Hãy thêm bài trước.");return}state.part=part;let s=song(state.current);if(!s.id){message("Bài chưa có nguồn. Bấm Mở YouTube Music hoặc dán link vào phần tùy chỉnh.");return}stop();const start=part==="chorus"?s.chorus:s.intro;let token=state.session;state.pending={token:token,id:s.id,start:start};if(part==="chorus"&&start===0)message("Mốc điệp khúc chưa thiết lập, đang phát từ 0 giây. Có thể sửa tại Tùy chỉnh.");else message("Đang tải "+(part==="chorus"?"điệp khúc":"nhạc dạo")+" từ giây "+start+"…");if(state.ready)loadPending();else message("Đang tải trình phát YouTube. Chờ xuất hiện video rồi nhấn lại nút phát.")}
 function loadPending(){let p=state.pending;if(!p||!state.ready)return;try{state.player.loadVideoById({videoId:p.id,startSeconds:p.start});}catch{message("Không thể tải video. Hãy mở trong YouTube Music.")}}
@@ -359,15 +359,16 @@ function drawAmbient(){
    const b=document.createElement("button");b.type="button";b.className="ambient-track-button";
    b.textContent=track+(i>=0?" · "+RAW[i][1]:"");
    b.disabled=i<0||!available().includes(i)||!song(i).id;
-   b.onclick=()=>{ambientIndex=ambientIndexes(mode).indexOf(i);playAmbient(mode,false)};
+   b.onclick=()=>playAmbient(mode,false,i);
    list.append(b);
   });root.append(list)
  }
 }
-function playAmbient(mode,next=false){
+function playAmbient(mode,next=false,selectedSongIndex=null){
  const candidates=ambientIndexes(mode);
  if(!candidates.length){ambientMode=null;drawAmbient();message("Không có nguồn bài phù hợp trong playlist. Hãy khôi phục bài mặc định hoặc chọn bài khác.");return}
- if(ambientMode!==mode){ambientIndex=0}
+ if(selectedSongIndex!==null&&candidates.includes(selectedSongIndex)){ambientIndex=candidates.indexOf(selectedSongIndex)}
+ else if(ambientMode!==mode){ambientIndex=0}
  else if(next)ambientIndex=(ambientIndex+1)%candidates.length;
  else if(!Number.isInteger(ambientIndex)||ambientIndex<0||ambientIndex>=candidates.length)ambientIndex=0;
  const i=candidates[ambientIndex];
