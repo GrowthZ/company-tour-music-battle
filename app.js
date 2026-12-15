@@ -74,7 +74,7 @@ function song(i){let base=RAW[i],override=state.custom[i]||{};return {title:base
 function message(t){$("message").textContent=t}
 function videoId(raw){let x=String(raw||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(x))return x;try{let u=new URL(x);let host=u.hostname.toLowerCase();if(!(host==="youtu.be"||host==="youtube.com"||host==="www.youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"||host==="youtube-nocookie.com"||host==="www.youtube-nocookie.com"))return "";let id=host==="youtu.be"?u.pathname.split("/")[1]:(u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop());return /^[A-Za-z0-9_-]{11}$/.test(id)?id:""}catch{return ""}}
 function musicUrl(s){return s.id?"https://music.youtube.com/watch?v="+encodeURIComponent(s.id):"https://music.youtube.com/search?q="+encodeURIComponent(s.title+" "+s.artist)}
-function activeTab(name){["music","quiz","script","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
+function activeTab(name){["music","agenda","quiz","script","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
 function drawScores(){[0,1].forEach(i=>{$("score"+i).textContent=state.score[i]});let a=state.score[0],b=state.score[1];$("leader").textContent=a===b?"Hai đội đang hòa":a>b?"Đội trái hơn "+(a-b)+" điểm":"Đội phải hơn "+(b-a)+" điểm"}
 function updateDuration(){let root=$("durationButtons");root.replaceChildren();[3,5,10,15,30,60,0].forEach(n=>{let b=document.createElement("button");b.textContent=n?n+"s":"Full";b.className=n===state.duration?"active":"";b.onclick=()=>{state.duration=n;updateDuration()};root.appendChild(b)})}
 function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":s.type==="remix"?"Đã gắn Remix":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
@@ -231,3 +231,88 @@ $("nextScript").onclick=()=>{if(scriptIndex<mcScripts.length-1){scriptIndex++;in
 $("exportScript").onclick=downloadScript;
 $("restoreScript").onclick=()=>{if(confirm("Khôi phục toàn bộ kịch bản mẫu? Nội dung đã sửa trên điện thoại sẽ bị thay thế.")){mcScripts=DEFAULT_MC_SCRIPT.map(s=>[...s]);scriptEditing=false;scriptSaveStorage();initScript();$("scriptStatus").textContent="Đã khôi phục kịch bản mẫu."}};
 initScript();
+
+
+
+// Agenda times are relative to the start of each journey, not fixed clock times.
+const AGENDA_KEY="ictu-company-tour-agenda-v1";
+const AGENDA_DEFAULT={
+ out:[
+  {name:"Chào đoàn & mục tiêu chuyến đi",minutes:10,note:"Giới thiệu thầy cô, BTC, hai doanh nghiệp.",tab:"script",script:0},
+  {name:"Làm quen & khởi động",minutes:20,note:"Giới thiệu ngắn gọn, hỏi nhanh, giao lưu vui.",tab:"script",script:1},
+  {name:"Lịch trình & lưu ý",minutes:10,note:"Điểm tập trung, Team Lead, tác phong và chụp ảnh.",tab:"script",script:2},
+  {name:"Nghỉ ngơi tự do",minutes:30,note:"Hạn chế dùng micro; mở nhạc nền nhẹ.",tab:"music"},
+  {name:"Văn nghệ giao lưu",minutes:10,note:"Mời 1–2 bạn xung phong hát; không ép tham gia.",tab:"music"},
+  {name:"Quiz Gen Z",minutes:15,note:"10–12 câu dễ, vui, có lời bình của MC.",tab:"quiz"},
+  {name:"Đấu trường âm nhạc",minutes:20,note:"Đoán nhạc 5 giây, hát nối và hát điệp khúc.",tab:"music"},
+  {name:"Chuẩn bị xuống xe",minutes:5,note:"Kiểm tra tư trang, tập hợp theo Team Lead.",tab:"script",script:7}
+ ],
+ back:[
+  {name:"Ổn định chỗ ngồi & điểm danh",minutes:15,note:"Team Lead kiểm tra thành viên, nghỉ ngơi.",tab:"script",script:8},
+  {name:"Nghỉ ngơi trên xe",minutes:135,note:"Giảm âm lượng. Có thể điều chỉnh theo thời gian di chuyển.",tab:"music"},
+  {name:"Cảm nhận sau Company Tour",minutes:15,note:"Mời 3–5 sinh viên chia sẻ, ai muốn thì phát biểu.",tab:"script",script:8},
+  {name:"Tổng kết, cảm ơn đoàn",minutes:5,note:"Cảm ơn nhà trường, doanh nghiệp và BTC.",tab:"script",script:8},
+  {name:"Kiểm tra tư trang & xuống xe",minutes:10,note:"Nhắc đồ cá nhân và chuẩn bị xuống xe.",tab:"script",script:8}
+ ]
+};
+let agendaState;
+try{
+ const raw=JSON.parse(localStorage.getItem(AGENDA_KEY)||"null");
+ const valid=g=>Array.isArray(g)&&g.every(e=>e&&typeof e.name==="string"&&Number.isInteger(e.minutes)&&e.minutes>0&&e.minutes<=240&&typeof e.note==="string");
+ agendaState=raw&&valid(raw.out)&&valid(raw.back)?raw:JSON.parse(JSON.stringify(AGENDA_DEFAULT));
+}catch{agendaState=JSON.parse(JSON.stringify(AGENDA_DEFAULT))}
+for(const key of ["out","back"])for(const entry of agendaState[key]){entry.done=Boolean(entry.done);entry.current=Boolean(entry.current)}
+let agendaLeg="out",agendaEditing=-1;
+function agendaSave(){try{localStorage.setItem(AGENDA_KEY,JSON.stringify(agendaState));return true}catch{return false}}
+function agendaTime(mins){return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")}
+function agendaRender(){
+ const list=$("agendaList"),items=agendaState[agendaLeg];list.replaceChildren();
+ const total=items.reduce((sum,e)=>sum+e.minutes,0),completed=items.filter(e=>e.done).length;
+ $("agendaSummary").textContent=(agendaLeg==="out"?"Chặng đi":"Chặng về")+" · Tổng "+agendaTime(total)+" (dự kiến)";
+ $("agendaProgress").textContent=completed+"/"+items.length+" hoàn thành";
+ $("agendaOutbound").classList.toggle("active",agendaLeg==="out");
+ $("agendaReturn").classList.toggle("active",agendaLeg==="back");
+ let offset=0;
+ items.forEach((entry,i)=>{
+  const line=document.createElement("div");line.className="agenda-item"+(entry.done?" done":"")+(entry.current?" current":"");
+  const time=document.createElement("div");time.className="agenda-time";time.textContent=agendaTime(offset)+"–"+agendaTime(offset+entry.minutes);offset+=entry.minutes;
+  const body=document.createElement("div");body.className="agenda-item-body";
+  const title=document.createElement("div");title.className="agenda-title";title.textContent=entry.name;
+  const note=document.createElement("div");note.className="agenda-note";note.textContent=entry.minutes+" phút · "+entry.note;
+  const buttons=document.createElement("div");buttons.className="agenda-controls";
+  function action(label,click,cls){let b=document.createElement("button");b.type="button";b.textContent=label;b.className=cls||"";b.onclick=click;buttons.append(b)}
+  action(entry.done?"↶ Chưa xong":"✓ Hoàn thành",()=>{entry.done=!entry.done;if(entry.done)entry.current=false;agendaSave();agendaRender()},entry.done?"agenda-done":"");
+  action(entry.current?"Đang thực hiện":"Bắt đầu",()=>{items.forEach(x=>x.current=false);entry.current=true;entry.done=false;agendaSave();agendaRender()},"agenda-primary");
+  action("Mở nội dung",()=>agendaOpenItem(entry));
+  action("Sửa",()=>agendaOpenEditor(i));
+  action("✕",()=>{if(!confirm('Xóa "'+entry.name+'" khỏi agenda?'))return;items.splice(i,1);agendaSave();agendaRender()});
+  body.append(title,note,buttons);line.append(time,body);list.append(line)
+ });
+ $("agendaNext").disabled=!items.length;
+}
+function agendaOpenItem(e){
+ if(e.tab==="script"&&typeof e.script==="number"){scriptEditing=false;scriptIndex=Math.min(e.script,mcScripts.length-1);initScript();activeTab("script")}
+ else activeTab(e.tab==="quiz"?"quiz":"music");
+}
+function agendaOpenEditor(i){
+ agendaEditing=i;const row=i>=0?agendaState[agendaLeg][i]:{name:"",minutes:10,note:""};
+ $("agendaDialogHeading").textContent=i>=0?"Sửa hoạt động":"Thêm hoạt động";
+ $("agendaName").value=row.name;$("agendaMinutes").value=row.minutes;$("agendaNote").value=row.note;
+ $("agendaDialog").showModal();
+}
+function agendaCloseEditor(){if($("agendaDialog").open)$("agendaDialog").close()}
+$("agendaOutbound").onclick=()=>{agendaLeg="out";agendaRender()};
+$("agendaReturn").onclick=()=>{agendaLeg="back";agendaRender()};
+$("agendaAdd").onclick=()=>agendaOpenEditor(-1);
+$("agendaClose").onclick=agendaCloseEditor;$("agendaCancel").onclick=agendaCloseEditor;
+$("agendaDialog").addEventListener("click",event=>{if(event.target===$("agendaDialog"))agendaCloseEditor()});
+$("agendaForm").onsubmit=event=>{
+ event.preventDefault();let name=$("agendaName").value.trim(),minutes=Number($("agendaMinutes").value),note=$("agendaNote").value.trim();
+ if(!name||!Number.isInteger(minutes)||minutes<1||minutes>240)return;
+ const arr=agendaState[agendaLeg];if(agendaEditing<0)arr.push({name,minutes,note,tab:"script",script:0,done:false,current:false});
+ else Object.assign(arr[agendaEditing],{name,minutes,note});
+ agendaSave();agendaCloseEditor();agendaRender()
+};
+$("agendaNext").onclick=()=>{const arr=agendaState[agendaLeg];if(!arr.length)return;const idx=arr.findIndex(e=>e.current);let next=idx<0?arr.findIndex(e=>!e.done):idx+1;if(next<0||next>=arr.length)next=0;arr.forEach(e=>e.current=false);arr[next].current=true;arr[next].done=false;agendaSave();agendaRender();};
+$("resetAgenda").onclick=()=>{if(!confirm("Khôi phục agenda gợi ý cho cả chặng đi và chặng về? Các chỉnh sửa sẽ mất."))return;agendaState=JSON.parse(JSON.stringify(AGENDA_DEFAULT));agendaSave();agendaRender()};
+agendaRender();
