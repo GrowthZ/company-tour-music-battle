@@ -544,6 +544,21 @@ async function offPlay(clip){
   offStatus(clip?"Đang phát đoạn 10 giây.":"Đang phát cả bài offline.");
  }catch(e){offStatus("Không phát được tệp: "+e.message)}
 }
+$("addCurrentOffline").onclick=()=>{$("currentOfflineFile").click()};
+$("currentOfflineFile").onchange=async event=>{
+ const file=event.target.files?.[0];event.target.value="";
+ if(!file)return;
+ if(!(file.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(file.name))){
+  $("quickOfflineStatus").textContent="Tệp không phải định dạng âm thanh hỗ trợ.";return
+ }
+ const chosen=song(state.current);
+ $("quickOfflineStatus").textContent="Đang lưu vào thư viện Offline…";
+ try{
+  await offPut({name:chosen.title+" – "+chosen.artist+" ("+file.name+")",size:file.size,blob:file,createdAt:Date.now(),start:0,chapters:[],chaptersText:"",linkedSong:chosen.title});
+  await offRefresh();
+  $("quickOfflineStatus").textContent="Đã lưu: "+chosen.title+". Mở tab Offline để phát không cần mạng.";
+ }catch(error){$("quickOfflineStatus").textContent="Không thể lưu tệp. Kiểm tra dung lượng trống và quyền lưu của trình duyệt."}
+};
 $("offlineFiles").onchange=async event=>{
  const files=[...event.target.files];if(!files.length)return;
  let count=0;const problems=[];
