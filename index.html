@@ -24,6 +24,15 @@
 </section>
 <div class="scorefoot"><span id="leader">Hai đội đang hòa</span><button class="textbutton" id="resetScore">Đặt lại điểm</button></div>
 <div id="musicPanel">
+<section class="card ambient-card">
+ <div class="minilabel">NHẠC TRÊN XE · PHÁT CẢ BÀI</div>
+ <h2>Nhạc nền & Warm-up</h2>
+ <p class="hint">Hai chế độ riêng với trò đoán nhạc 10 giây. Bấm phát để mở bài liên tục, không tự ngắt sau 10 giây.</p>
+ <div class="ambient-presets"><button type="button" id="ambientCalm" class="ambient-preset"><strong>Nhạc dạo</strong><span>Vừa lên xe · Nghỉ ngơi</span></button><button type="button" id="ambientHype" class="ambient-preset"><strong>Warm-up</strong><span>Chưa có ai xung phong hát</span></button></div>
+ <div class="ambient-now" id="ambientNow" role="status">Chọn chế độ để bắt đầu.</div>
+ <div class="ambient-actions"><button type="button" id="ambientNext" class="outline" disabled>→ Bài kế tiếp</button><button type="button" id="ambientStop" class="outline" disabled>■ Tắt nhạc nền</button></div>
+ <details class="ambient-tracks"><summary>Xem danh sách bài gợi ý</summary><div id="ambientTrackList"></div></details>
+ </section>
 <section class="card">
 <div class="minilabel" id="trackNo">BÀI 01 / 48</div><div class="trackhead"><div><h2 id="trackName">Đang tải…</h2><p id="trackSinger"></p></div><button class="outline" id="hideAnswer">Ẩn đáp án</button></div>
 <div class="status"><span id="sourceBadge">Đang kiểm tra nguồn</span><span id="playedBadge"></span></div>
