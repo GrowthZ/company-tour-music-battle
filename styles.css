@@ -175,3 +175,14 @@ nav .tab{flex:1 1 0;min-width:0}
 .quick-offline button{min-height:44px;padding:9px 12px}
 .quick-offline span{font-size:12px;color:#a8bfdc;flex:1 1 160px}
 @media(max-width:390px){.quick-offline button{width:100%}}
+
+
+/* Pull-to-refresh affordance for PWA, above the app without affecting scroll layout */
+html,body{overscroll-behavior-y:contain}
+.pull-refresh{position:fixed;z-index:110;left:50%;top:env(safe-area-inset-top,0px);transform:translate(-50%,-120%);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;width:max-content;max-width:calc(100vw - 24px);padding:9px 15px;border-radius:0 0 15px 15px;background:#1d3452;color:#e9f3ff;box-shadow:0 7px 20px #0009;border:1px solid #496c94;font-size:12px;font-weight:700;transition:transform .15s ease,opacity .15s ease}
+.pull-refresh.visible{opacity:1;transform:translate(-50%,0)}
+.pull-refresh.ready{background:#245a71}
+.pull-refresh-icon{font-size:20px;font-weight:900;line-height:1}
+.pull-refresh.busy .pull-refresh-icon{animation:refresh-spin 1s linear infinite}
+@keyframes refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pull-refresh,.pull-refresh-icon{transition:none!important;animation:none!important}}
