@@ -60,7 +60,7 @@ button,input,select,textarea{max-width:100%}
 .dialog-title h2{margin:3px 0}.dialog-close{background:#263954;border:1px solid #4b6689;color:#fff;border-radius:10px;min-width:42px;min-height:42px;font-size:18px}
 .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 .dialog-actions button{min-height:48px;border-radius:10px}
-@media(max-width:540px){.song-dialog{width:100%;max-height:85dvh;position:fixed;top:auto;bottom:0;margin:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);max-width:100%}}
+@media(max-width:540px){.song-dialog{width:100%;max-height:85dvh;position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);max-width:100%}}
 .mc-script .listhead{align-items:center}
 .mc-script .listhead .outline{white-space:nowrap}
 .script-stage{background:#101d30;border:1px solid #334d6a;border-radius:14px;margin-top:12px;padding:16px;min-height:220px}
