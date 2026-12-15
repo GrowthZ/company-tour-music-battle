@@ -17,7 +17,7 @@
 <body>
 <div class="shell">
 <header><div class="eyebrow">ICTU × CODEGYM · COMPANY TOUR 16.12.2026</div><div class="heading"><div><h1>Music Battle</h1><p>MC Control • Trên xe • 2 đội</p></div><span class="live">● ROAD TRIP</span></div></header>
-<nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="script">☷ Kịch bản</button><button class="tab" data-tab="setup">⚙ Cài đặt</button></nav>
+<nav aria-label="Chức năng"><button class="tab active" data-tab="music">♫ Âm nhạc</button><button class="tab" data-tab="agenda">◷ Agenda</button><button class="tab" data-tab="quiz">? Quiz</button><button class="tab" data-tab="script">☷ Kịch bản</button><button class="tab" data-tab="setup">⚙ Cài đặt</button></nav>
 <section class="scoreboard">
 <div class="team"><span>ĐỘI TRÁI</span><strong id="score0">0</strong><div class="scorebtn"><button data-team="0" data-points="10">+10</button><button data-team="0" data-points="20">+20</button><button data-team="0" data-points="-10">−10</button></div></div>
 <div class="team orange"><span>ĐỘI PHẢI</span><strong id="score1">0</strong><div class="scorebtn"><button data-team="1" data-points="10">+10</button><button data-team="1" data-points="20">+20</button><button data-team="1" data-points="-10">−10</button></div></div>
@@ -37,6 +37,22 @@
 </section>
 <section class="card"><div class="listhead"><div><h2>Ngân hàng bài hát</h2><p id="countSummary">48 bài • 0 đã chơi</p></div><div class="bank-actions"><button id="randomBtn" class="outline">⇄ Ngẫu nhiên</button><button id="openAddSong" class="mainbtn" type="button">+ Thêm bài</button></div></div><div class="filters"><input id="search" type="search" placeholder="Tìm tên bài, ca sĩ…"><select id="filter"><option value="all">Tất cả</option><option value="linked">Đã có nguồn</option><option value="unplayed">Chưa chơi</option></select></div><div class="songlist" id="songList"></div><button id="restoreSongs" class="outline restore">Khôi phục bài mặc định đã xóa</button></section>
 </div>
+
+<div id="agendaPanel" class="hidden"><section class="card agenda-card">
+<div class="listhead"><div><div class="minilabel">COMPANY TOUR · 16/12/2026</div><h2>Agenda trên xe</h2><p>Thời gian tính từ lúc khởi hành mỗi chặng, có thể điều chỉnh theo thực tế.</p></div><button type="button" id="resetAgenda" class="outline">Đặt lại</button></div>
+<div class="agenda-switch" role="group" aria-label="Chọn chặng"><button id="agendaOutbound" class="active" type="button">Chặng đi</button><button id="agendaReturn" type="button">Chặng về</button></div>
+<div class="agenda-overview"><span id="agendaSummary">Đang tải lịch trình…</span><strong id="agendaProgress">0/0 hoàn thành</strong></div>
+<div id="agendaList" class="agenda-list" aria-live="polite"></div>
+<p class="hint">Mốc giờ chỉ là kế hoạch gợi ý. MC linh hoạt rút ngắn trò chơi khi xe gần đến điểm tham quan.</p>
+<div class="agenda-footer-actions"><button id="agendaAdd" type="button" class="outline">+ Thêm hoạt động</button><button id="agendaNext" type="button" class="mainbtn">Hoạt động tiếp →</button></div>
+</section></div>
+<dialog id="agendaDialog" class="song-dialog" aria-labelledby="agendaDialogHeading"><form id="agendaForm" class="dialog-sheet">
+<div class="dialog-title"><div><div class="minilabel">CHỈNH SỬA AGENDA</div><h2 id="agendaDialogHeading">Hoạt động</h2></div><button type="button" id="agendaClose" class="dialog-close" aria-label="Đóng">✕</button></div>
+<label class="fieldlabel" for="agendaName">TÊN HOẠT ĐỘNG</label><input id="agendaName" required maxlength="90" placeholder="Ví dụ: Quiz Gen Z">
+<label class="fieldlabel" for="agendaMinutes">THỜI LƯỢNG (PHÚT)</label><input id="agendaMinutes" type="number" required min="1" max="240" step="1">
+<label class="fieldlabel" for="agendaNote">GHI CHÚ CHO MC</label><textarea id="agendaNote" rows="3" maxlength="600" placeholder="Nội dung cần lưu ý"></textarea>
+<div class="dialog-actions"><button id="agendaCancel" type="button" class="outline">Hủy</button><button type="submit" class="mainbtn">Lưu hoạt động</button></div>
+</form></dialog>
 <div id="quizPanel" class="hidden"><section class="card"><div class="minilabel">QUIZ TRÊN XE · VUI LÀ CHÍNH</div><h2>Đố vui Gen Z – Bẻ lái bất ngờ</h2><p class="hint">MC đọc câu hỏi, để cả xe suy nghĩ 5 giây rồi mới hiện đáp án và lời bình.</p><label class="fieldlabel" for="quizCategory">CHỌN CHỦ ĐỀ</label><select id="quizCategory"><option value="all">Tất cả chủ đề</option><option>Bẻ lái</option><option>Sinh viên</option><option>IT và công sở</option><option>Trên xe &amp; TikTok</option></select><div class="quiz-game"><div class="minilabel" id="quizCount"></div><h2 id="quizQuestion"></h2><div class="answer hidden" id="quizAnswer"></div><p class="quiz-comment hidden" id="quizComment"></p></div><div class="playrow"><button id="showQuiz" class="mainbtn">Hiện đáp án</button><button id="nextQuiz">Câu tiếp →</button></div><button id="randomQuiz" class="outline" style="width:100%">Bốc câu bất ngờ</button></section></div>
 
 <div id="scriptPanel" class="hidden">
