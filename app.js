@@ -1,5 +1,5 @@
 "use strict";
-const RAW=[
+let RAW=[
 ["Nơi này có anh","Sơn Tùng M-TP","FN7ALfpGxiI","mv"],
 ["Waiting For You","MONO","CHw1b_1LVBA","audio"],
 ["See tình","Hoàng Thùy Linh","gJHSDZfJrRY","mv"],
@@ -53,36 +53,81 @@ const QUESTIONS=[["Một năm có bao nhiêu tháng có 28 ngày?","12 tháng"],
 const $=id=>document.getElementById(id);
 const storageKey="ictu-music-battle-v2";
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{}}catch{}
+const BUILTIN_COUNT=RAW.length;
+const savedAdds=Array.isArray(saved.addedSongs)?saved.addedSongs.filter(a=>Array.isArray(a)&&a.length>=3&&/^[A-Za-z0-9_-]{11}$/.test(a[2])):[];
+RAW.push(...savedAdds);
 const state={
   current:Number.isInteger(saved.current)&&saved.current>=0&&saved.current<RAW.length?saved.current:0,
   score:Array.isArray(saved.score)?saved.score:[0,0],
   used:Array.isArray(saved.used)?saved.used:[],
+  removedDefault:Array.isArray(saved.removedDefault)?saved.removedDefault:[],
+  addedSongs:savedAdds,
   custom:saved.custom&&typeof saved.custom==="object"?saved.custom:{},
   duration:5,
   part:"intro",answerVisible:true,quiz:0,player:null,ready:false,
   timer:null,session:0,pending:null,playing:false
 };
-function persist(){try{localStorage.setItem(storageKey,JSON.stringify({current:state.current,score:state.score,used:state.used,custom:state.custom}))}catch{}}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify({current:state.current,score:state.score,used:state.used,custom:state.custom,removedDefault:state.removedDefault,addedSongs:state.addedSongs}))}catch{}}
+function available(){return RAW.map((_,i)=>i).filter(i=>i>=BUILTIN_COUNT||!state.removedDefault.includes(i))}
+function safeCurrent(){let list=available();if(!list.includes(state.current))state.current=list[0]??0}
 function song(i){let base=RAW[i],override=state.custom[i]||{};return {title:base[0],artist:base[1],id:override.videoId!==undefined?override.videoId:base[2],type:base[3],intro:Math.max(0,Number(override.intro)||0),chorus:Math.max(0,Number(override.chorus)||0)}}
 function message(t){$("message").textContent=t}
-function videoId(raw){let x=String(raw||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(x))return x;try{let u=new URL(x);let id=u.hostname==="youtu.be"?u.pathname.split("/")[1]:u.searchParams.get("v")||u.pathname.split("/").pop();return /^[A-Za-z0-9_-]{11}$/.test(id)?id:""}catch{return ""}}
+function videoId(raw){let x=String(raw||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(x))return x;try{let u=new URL(x);let host=u.hostname.toLowerCase();if(!(host==="youtu.be"||host==="youtube.com"||host==="www.youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"||host==="youtube-nocookie.com"||host==="www.youtube-nocookie.com"))return "";let id=host==="youtu.be"?u.pathname.split("/")[1]:(u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop());return /^[A-Za-z0-9_-]{11}$/.test(id)?id:""}catch{return ""}}
 function musicUrl(s){return s.id?"https://music.youtube.com/watch?v="+encodeURIComponent(s.id):"https://music.youtube.com/search?q="+encodeURIComponent(s.title+" "+s.artist)}
 function activeTab(name){["music","quiz","setup"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name)});document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name))}
 function drawScores(){[0,1].forEach(i=>{$("score"+i).textContent=state.score[i]});let a=state.score[0],b=state.score[1];$("leader").textContent=a===b?"Hai đội đang hòa":a>b?"Đội trái hơn "+(a-b)+" điểm":"Đội phải hơn "+(b-a)+" điểm"}
 function updateDuration(){let root=$("durationButtons");root.replaceChildren();[3,5,10,15,30,60,0].forEach(n=>{let b=document.createElement("button");b.textContent=n?n+"s":"Full";b.className=n===state.duration?"active":"";b.onclick=()=>{state.duration=n;updateDuration()};root.appendChild(b)})}
 function setStatus(s){let el=$("sourceBadge");el.textContent=s.id?(s.type==="audio"?"Đã gắn Audio":s.type==="lyrics"?"Đã gắn Lyrics":s.type==="live"?"Đã gắn Live":s.type==="remix"?"Đã gắn Remix":"Đã gắn MV"):"Chưa gắn nguồn";$("playedBadge").textContent=state.used.includes(state.current)?"✓ Đã chơi":""}
-function redrawCurrent(){let s=song(state.current);$("trackNo").textContent="BÀI "+String(state.current+1).padStart(2,"0")+" / "+RAW.length;$("trackName").textContent=state.answerVisible?s.title:"ĐOÁN TÊN BÀI HÁT";$("trackSinger").textContent=state.answerVisible?s.artist:"Đáp án đang ẩn";$("hideAnswer").textContent=state.answerVisible?"Ẩn đáp án":"Hiện đáp án";setStatus(s);$("musicLink").href=musicUrl(s);$("videoUrl").value=s.id?"https://www.youtube.com/watch?v="+s.id:"";$("introAt").value=s.intro;$("chorusAt").value=s.chorus;redrawList()}
-function redrawList(){let list=$("songList"),term=$("search").value.trim().toLocaleLowerCase("vi"),filter=$("filter").value;list.replaceChildren();RAW.forEach((_,i)=>{let s=song(i),played=state.used.includes(i);if(term&&!(s.title+" "+s.artist).toLocaleLowerCase("vi").includes(term))return;if(filter==="linked"&&!s.id)return;if(filter==="unplayed"&&played)return;let b=document.createElement("button");b.className="songitem"+(i===state.current?" active":"")+(played?" used":"");let n=document.createElement("span");n.className="number";n.textContent=String(i+1).padStart(2,"0");let content=document.createElement("span");content.className="songtext";let title=document.createElement("strong");title.textContent=s.title+(played?" ✓":"");let artist=document.createElement("small");artist.textContent=s.artist;content.append(title,artist);let tag=document.createElement("span");tag.className="tag"+(s.id?"":" unlinked");tag.textContent=s.id?"Nguồn ✓":"Tìm bài";b.append(n,content,tag);b.onclick=()=>selectSong(i);list.appendChild(b)});$("countSummary").textContent=RAW.length+" bài • "+RAW.filter((_,i)=>song(i).id).length+" đã có nguồn • "+state.used.length+" đã chơi"}
+function redrawCurrent(){safeCurrent();let s=song(state.current);$("trackNo").textContent="BÀI "+String(available().indexOf(state.current)+1).padStart(2,"0")+" / "+available().length;$("trackName").textContent=state.answerVisible?s.title:"ĐOÁN TÊN BÀI HÁT";$("trackSinger").textContent=state.answerVisible?s.artist:"Đáp án đang ẩn";$("hideAnswer").textContent=state.answerVisible?"Ẩn đáp án":"Hiện đáp án";setStatus(s);$("musicLink").href=musicUrl(s);$("videoUrl").value=s.id?"https://www.youtube.com/watch?v="+s.id:"";$("introAt").value=s.intro;$("chorusAt").value=s.chorus;redrawList()}
+function redrawList(){let list=$("songList"),term=$("search").value.trim().toLocaleLowerCase("vi"),filter=$("filter").value;list.replaceChildren();RAW.forEach((_,i)=>{if(!available().includes(i))return;let s=song(i),played=state.used.includes(i);if(term&&!(s.title+" "+s.artist).toLocaleLowerCase("vi").includes(term))return;if(filter==="linked"&&!s.id)return;if(filter==="unplayed"&&played)return;let b=document.createElement("button");b.className="songitem"+(i===state.current?" active":"")+(played?" used":"");let n=document.createElement("span");n.className="number";n.textContent=String(i+1).padStart(2,"0");let content=document.createElement("span");content.className="songtext";let title=document.createElement("strong");title.textContent=s.title+(played?" ✓":"");let artist=document.createElement("small");artist.textContent=s.artist;content.append(title,artist);let tag=document.createElement("span");tag.className="tag"+(s.id?"":" unlinked");tag.textContent=s.id?"Nguồn ✓":"Tìm bài";b.append(n,content,tag);b.onclick=()=>selectSong(i);
+let del=document.createElement("button");del.className="delete-song";del.type="button";del.title="Xóa khỏi danh sách";del.setAttribute("aria-label","Xóa "+s.title);del.textContent="✕";del.onclick=()=>removeSong(i);
+let line=document.createElement("div");line.className="songline";line.append(b,del);list.appendChild(line)});$("countSummary").textContent=available().length+" bài • "+available().filter(i=>song(i).id).length+" đã có nguồn • "+state.used.filter(i=>available().includes(i)).length+" đã chơi"}
 function stop(){state.session++;clearTimeout(state.timer);state.timer=null;state.pending=null;state.playing=false;if(state.ready)try{state.player.pauseVideo()}catch{}}
-function selectSong(i){stop();state.current=i;state.answerVisible=true;persist();redrawCurrent();message("Đã chọn bài "+String(i+1).padStart(2,"0")+". Chọn đoạn phát.");let s=song(i);if(state.ready&&s.id)try{state.player.cueVideoById({videoId:s.id,startSeconds:s.intro})}catch{}}
+function selectSong(i){if(!available().includes(i))return;stop();state.current=i;state.answerVisible=true;persist();redrawCurrent();message("Đã chọn bài "+String(i+1).padStart(2,"0")+". Chọn đoạn phát.");let s=song(i);if(state.ready&&s.id)try{state.player.cueVideoById({videoId:s.id,startSeconds:s.intro})}catch{}}
 function markSong(){if(!state.used.includes(state.current))state.used.push(state.current);else state.used=state.used.filter(x=>x!==state.current);persist();redrawCurrent()}
 function handlePlay(part){state.part=part;let s=song(state.current);if(!s.id){message("Bài chưa có nguồn. Bấm Mở YouTube Music hoặc dán link vào phần tùy chỉnh.");return}stop();const start=part==="chorus"?s.chorus:s.intro;let token=state.session;state.pending={token:token,id:s.id,start:start};if(part==="chorus"&&start===0)message("Mốc điệp khúc chưa thiết lập, đang phát từ 0 giây. Có thể sửa tại Tùy chỉnh.");else message("Đang tải "+(part==="chorus"?"điệp khúc":"nhạc dạo")+" từ giây "+start+"…");if(state.ready)loadPending();else message("Đang tải trình phát YouTube. Chờ xuất hiện video rồi nhấn lại nút phát.")}
 function loadPending(){let p=state.pending;if(!p||!state.ready)return;try{state.player.loadVideoById({videoId:p.id,startSeconds:p.start});}catch{message("Không thể tải video. Hãy mở trong YouTube Music.")}}
 function playingStarted(){let p=state.pending;if(!p||p.token!==state.session)return;state.playing=true;clearTimeout(state.timer);message("Đang phát "+(state.duration?state.duration+" giây":"toàn bài")+".");if(state.duration){let token=state.session;state.timer=setTimeout(()=>{if(token===state.session){state.player.pauseVideo();state.playing=false;message("Đã hết đoạn "+state.duration+" giây.")}},state.duration*1000)}}
 function saveEditor(){let id=videoId($("videoUrl").value);let raw=$("videoUrl").value.trim();if(raw&&!id){message("URL YouTube không hợp lệ. Hãy dán URL của một video, không phải URL playlist.");return}state.custom[state.current]={videoId:id,intro:Math.max(0,Math.floor(Number($("introAt").value)||0)),chorus:Math.max(0,Math.floor(Number($("chorusAt").value)||0))};persist();selectSong(state.current);message("Đã lưu nguồn và thời điểm phát trên thiết bị này.")}
 function capture(which){if(!state.ready){message("Trình phát chưa sẵn sàng.");return}let at=Math.max(0,Math.floor(state.player.getCurrentTime()||0));$(which==="intro"?"introAt":"chorusAt").value=at;message("Đã lấy mốc "+at+" giây. Nhấn Lưu nguồn để ghi nhớ.")}
+
+function removeSong(i){
+ const s=song(i);if(!confirm('Xóa "'+s.title+'" khỏi danh sách trên thiết bị này?'))return;
+ stop();
+ if(i<BUILTIN_COUNT){if(!state.removedDefault.includes(i))state.removedDefault.push(i)}
+ else{
+   RAW.splice(i,1);state.addedSongs.splice(i-BUILTIN_COUNT,1);
+   let config={};for(const [k,v] of Object.entries(state.custom)){let n=Number(k);if(n<i)config[n]=v;else if(n>i)config[n-1]=v}state.custom=config;
+   state.used=state.used.filter(n=>n!==i).map(n=>n>i?n-1:n);
+   if(state.current>i)state.current--;else if(state.current===i)state.current=Math.min(i,RAW.length-1);
+ }
+ safeCurrent();persist();redrawCurrent();message("Đã xóa khỏi danh sách."); 
+}
+async function addSongByLink(ev){
+ ev.preventDefault();let field=$("addSongUrl"),raw=field.value.trim(),id=videoId(raw),feedback=$("addSongFeedback");
+ if(!id){feedback.textContent="Link không hợp lệ. Dán link bài trên youtube.com, youtu.be hoặc music.youtube.com.";return}
+ const existing=available().find(i=>song(i).id===id);
+ if(existing!==undefined){selectSong(existing);feedback.textContent="Bài này đã có trong danh sách, đã chuyển tới bài đó.";return}
+ let btn=$("addSongBtn");btn.disabled=true;btn.textContent="Đang thêm…";
+ let title="Bài YouTube "+id,artist="Chưa xác định";
+ // noembed is an unaffiliated public metadata service; failure must never block add.
+ try{
+   let ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),4500);
+   try{
+     let res=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id),{signal:ctrl.signal});
+     if(res.ok){let meta=await res.json();if(meta.title)title=String(meta.title).slice(0,160);if(meta.author_name)artist=String(meta.author_name).slice(0,120)}
+   }finally{clearTimeout(timeout)}
+ }catch{}
+ state.addedSongs.push([title,artist,id,"audio"]);
+ RAW.push([title,artist,id,"audio"]);
+ persist();field.value="";selectSong(RAW.length-1);
+ feedback.textContent=title.startsWith("Bài YouTube ")? "Đã thêm bài. Không lấy được tên tự động; có thể đổi tên sau.":"Đã thêm: "+title;
+ btn.disabled=false;btn.textContent="+ Thêm bài";
+}
+function restoreDefault(){if(!state.removedDefault.length){message("Không có bài mặc định nào bị xóa.");return}state.removedDefault=[];persist();redrawCurrent();message("Đã khôi phục các bài mặc định.")}
+
 function redrawQuiz(){let q=QUESTIONS[state.quiz];$("quizCount").textContent="CÂU "+(state.quiz+1)+" / "+QUESTIONS.length;$("quizQuestion").textContent=q[0];$("quizAnswer").textContent="Đáp án: "+q[1];$("quizAnswer").classList.add("hidden");$("showQuiz").textContent="Hiện đáp án"}
-function exportData(){let json={exportedAt:new Date().toISOString(),config:state.custom,used:state.used,score:state.score};let blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"}),a=document.createElement("a"),link=URL.createObjectURL(blob);a.href=link;a.download="music-battle-mc-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(link),1500)}
+function exportData(){let json={exportedAt:new Date().toISOString(),config:state.custom,used:state.used,score:state.score,addedSongs:state.addedSongs,removedDefault:state.removedDefault};let blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"}),a=document.createElement("a"),link=URL.createObjectURL(blob);a.href=link;a.download="music-battle-mc-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(link),1500)}
 window.onYouTubeIframeAPIReady=function(){initYouTube()};
 function initYouTube(){if(!window.YT||!YT.Player||state.player)return;state.player=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:song(state.current).id||"M7lc1UVf-VE",playerVars:{playsinline:1,controls:1,rel:0,origin:window.location.origin},events:{onReady:function(){state.ready=true;$("playerContainer").classList.add("loaded");message("Trình phát YouTube đã sẵn sàng.");},onStateChange:function(ev){if(ev.data===YT.PlayerState.PLAYING)playingStarted();if(ev.data===YT.PlayerState.ENDED){clearTimeout(state.timer);message("Đã phát hết bài.")}},onError:function(ev){clearTimeout(state.timer);message("Video YouTube không nhúng được (mã "+ev.data+"). Hãy chọn bài khác hoặc bấm Mở YouTube Music.")}}})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>activeTab(b.dataset.tab));
@@ -93,9 +138,10 @@ $("playIntro").onclick=()=>handlePlay("intro");
 $("playChorus").onclick=()=>handlePlay("chorus");
 $("stopBtn").onclick=()=>{stop();message("Đã dừng.")};
 $("replayBtn").onclick=()=>handlePlay(state.part);
-$("nextBtn").onclick=()=>selectSong((state.current+1)%RAW.length);
+$("nextBtn").onclick=()=>selectSong(available()[(available().indexOf(state.current)+1)%available().length]);
 $("markBtn").onclick=markSong;
-$("randomBtn").onclick=()=>{let choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i)&&song(i).id);if(!choices.length)choices=RAW.map((_,i)=>i).filter(i=>!state.used.includes(i));if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);else message("Đã chơi hết "+RAW.length+" bài.")};
+$("randomBtn").onclick=()=>{let choices=available().filter(i=>!state.used.includes(i)&&song(i).id);if(!choices.length)choices=available().filter(i=>!state.used.includes(i));if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);else message("Đã chơi hết "+available().length+" bài.")};
+$("addSongForm").addEventListener("submit",addSongByLink);$("restoreSongs").onclick=restoreDefault;
 $("search").oninput=redrawList;$("filter").onchange=redrawList;
 $("saveSong").onclick=saveEditor;
 $("captureIntro").onclick=()=>capture("intro");$("captureChorus").onclick=()=>capture("chorus");
